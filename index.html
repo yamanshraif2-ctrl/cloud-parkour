@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="14">
+<meta name="game-version" content="15">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -415,7 +415,7 @@ const shop=document.createElement('div');shop.style.cssText='position:absolute;i
 function btn(text,fn,parent){const b=document.createElement('button');b.textContent=text;b.style.cssText='font:18px Lalezar,Tahoma,sans-serif;margin:4px;padding:8px 14px;border:2px solid #ffb000;border-radius:10px;background:var(--paper);color:var(--ink)';b.onclick=fn;parent.append(b);return b}
 let tab='color',inv=false;
 // قسم الراس والرجل مخفي إلا لمن يملكه
-const visTab=k=>(k!=='head'&&k!=='leg')||owned.includes(k+'1');
+const visTab=k=>true;
 // معاينة حية للشخصية داخل المتجر
 const PR=new THREE.WebGLRenderer({antialias:true,alpha:true});PR.setPixelRatio(Math.min(devicePixelRatio,2));PR.setSize(240,240);PR.domElement.className='view';
 const ps=new THREE.Scene(),pc=new THREE.PerspectiveCamera(40,1,.1,20);pc.position.set(0,2.1,5);pc.lookAt(0,.95,0);
