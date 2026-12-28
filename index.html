@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="20">
+<meta name="game-version" content="21">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -637,16 +637,16 @@ async function joinWorld(){if(net||worldBusy)return;if(!room){say('الأونل�
 // لو دخل أكثر من 6 بنفس اللحظة، آخر واحد ينتقل
 function overflow(){if(!myT||net.peers().filter(q=>q.presence.t<myT).length<MAX)return false;const w=world;leave();
   if(w){if(worldAuto)joinWorld();else say('الروم ممتلئ (6/6)')}else{say('الروم ممتلئ (6/6)')}return true}
-async function enter(c){if(!room){note.textContent='الأونلاين مو متاح هنا';return}
+async function enter(c,joining_){if(!room){note.textContent='الأونلاين مو متاح هنا';return}
   if(joining)return;joining=true;note.textContent='جاري الدخول...';
   try{leave();net=await probe('r-'+c);if(!net){note.textContent='الروم ممتلئ (6/6)';joining=false;return}code=c;note.textContent='';online.style.display='none';
-    $('play').click();cp=0;fromStart=true;spawn();raceStart=performance.now();say('رمز الروم: '+c)}
+    $('play').click();cp=0;fromStart=true;spawn();raceStart=performance.now();say(joining_&&!count(net)?'ما في حدا بالروم، تأكد من الرمز':'رمز الروم: '+c)}
   catch(e){note.textContent='ما قدرنا ندخل الروم، حاول مرة ثانية'}
   joining=false}
 btn('سوّ روم جديد',()=>enter(String(Math.floor(1000+Math.random()*9000))),online);
 const codeBox=nameBox.cloneNode();codeBox.value='';codeBox.placeholder='رمز الروم';codeBox.maxLength=4;codeBox.inputMode='numeric';codeBox.onkeydown=codeBox.onkeyup=e=>e.stopPropagation();
 online.append(document.createElement('br'),codeBox);
-btn('ادخل',()=>{const c=codeBox.value.trim();if(/^\d{4}$/.test(c))enter(c);else note.textContent='الرمز 4 أرقام إنجليزية'},online);
+btn('ادخل',()=>{const c=codeBox.value.trim();if(/^\d{4}$/.test(c))enter(c,true);else note.textContent='الرمز 4 أرقام إنجليزية'},online);
 online.append(note);online.style.display='none';
 $('play').before(menu,online);
 let canResume=false,resumeYaw=0;
@@ -661,7 +661,7 @@ const today=()=>new Date().toLocaleDateString('en-CA');
 function giftView(){if(shop.style.display!=='block'){paused=playing;playing=false}shop.textContent='';shop.style.display='block';
   const ready=gift.last!==today(),h=document.createElement('h2');h.textContent='🎁 الهدية اليومية: عندك ★ '+wallet;shop.append(h);
   prizes.forEach((v,i)=>{const got=i<gift.n||(!ready&&gift.n===0),b=btn('يوم '+(i+1)+': ★ '+v+(i===6?' + اللون الماسي':'')+(got?' ✓':''),()=>{},shop);b.style.display='block';b.style.margin='6px auto';b.disabled=true;if(ready&&i===gift.n)b.style.background='#ffb000';if(got)b.style.opacity=.5});
-  if(ready)btn('استلم هدية اليوم',()=>{if(gift.last===today())return;wallet+=prizes[gift.n];if(gift.n===6&&!owned.includes('color11'))owned.push('color11');gift={n:(gift.n+1)%7,last:today()};put('gift',gift);put('wallet',wallet);put('owned',owned);beep(990,.3);giftView()},shop);
+  if(ready)btn('استلم هدية اليوم',async e=>{const b=e.currentTarget;b.disabled=true;let day;try{day=window.serverDay?await serverDay():today()}catch(x){b.disabled=false;say('لازم نت عشان تستلم الهدية');return}if(gift.last>=day){say('استلمت هدية اليوم');return}wallet+=prizes[gift.n];if(gift.n===6&&!owned.includes('color11'))owned.push('color11');gift={n:(gift.n+1)%7,last:day};put('gift',gift);put('wallet',wallet);put('owned',owned);beep(990,.3);giftView()},shop);
   else{const t=document.createElement('p');t.textContent='استلمت هدية اليوم، تعال بكرة';shop.append(t)}
   btn('رجوع',()=>{shop.style.display='none';playing=paused},shop)}
 btn('🎁 الهدية اليومية',giftView,$('start'));
@@ -1027,6 +1027,7 @@ function merge(base,local,cloud){const B=JSON.parse(base),L=JSON.parse(local),C=
     else if(k==='wallet')v=String(Math.max(0,n(c)+n(l)-n(b)));
     else if(k==='owned'||k==='ach'||k==='coinsGot')v=JSON.stringify([...new Set([...arr(c),...arr(l)])]);
     else if(k==='cp'||k==='top'||k==='gotGift')v=String(Math.max(n(l),n(c)));
+    else if(k==='gift'){const d=s=>{try{return JSON.parse(s).last||''}catch(e){return''}};v=d(c)>d(l)?c:l}
     else if(k==='best30')v=String(Math.min(n(l),n(c)));
     else v=l;
     if(typeof v==='string')out[k]=v}
@@ -1066,6 +1067,7 @@ function tmp(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionS
 const oops=e=>e.status===404?'ما لقيناه. لازم يفتح آخر نسخة وهو مسجل دخول':e.status===403?'لازم تحط الـ Rules الجديدة في Firebase':'ما قدرنا نتصل';
 const json=async body=>({method:'PATCH',headers:{...await auth(),'Content-Type':'application/json'},body:JSON.stringify({fields:body})});
 const S=v=>({stringValue:String(v)}),I=v=>({integerValue:String(v)});
+window.serverDay=async()=>{if(!ses)return new Date().toLocaleDateString('en-CA');const r=await call(PRO+ses.user+'?updateMask.fieldPaths=uid&updateMask.fieldPaths=seen',await json({uid:S(ses.uid),seen:I(Date.now())}));return new Date(r.updateTime).toLocaleDateString('en-CA')};
 const myStats=()=>{let w={};try{w=JSON.parse(ls.getItem('wear'))||{}}catch(e){}return{cp:Math.max(num('top'),num('cp')),stars:num('wallet'),ach:count('ach'),wear:w}};
 async function beat(){if(!ses||document.hidden)return;if(num('cp')>num('top'))ls.setItem('top',num('cp'));const m=myStats();
   try{await call(PRO+ses.user,await json({uid:S(ses.uid),seen:I(Date.now()),cp:I(m.cp),stars:I(m.stars),ach:I(m.ach),wear:S(JSON.stringify(m.wear))}))}catch(e){}}
@@ -1119,14 +1121,14 @@ async function showFriends(){const my=open_('friends');el('h2','👥 أصحاب�
   const u=field('يوزر صاحبك','text'),n=el('p'),area=el('div','',null,box,'list');
   el('button','📨 أرسل طلب صداقة',async()=>{const name=u.value.trim().toLowerCase();
     if(!NAME.test(name)||name===ses.user){n.textContent='اكتب يوزر صاحبك صح';return}if(list('friends').includes(name)){n.textContent='هو صاحبك من قبل';return}
-    try{await profile(name);save('sent',[...list('sent'),name]);await send(name,'request');n.textContent='انرسل الطلب، انتظره يقبل ⏳'}catch(e){n.textContent=oops(e)}});
+    try{await profile(name);await send(name,'request');save('sent',[...list('sent'),name]);n.textContent='انرسل الطلب، انتظره يقبل ⏳'}catch(e){n.textContent=oops(e)}});
   el('button','رجوع',close);
-  const draw=async()=>{if(my!==view)return;let asks=[];try{asks=await inbox()}catch(e){n.textContent=oops(e)}
+  let timer;const draw=async()=>{if(my!==view)return;let asks=[];try{asks=await inbox()}catch(e){n.textContent=oops(e)}
     const rows=await Promise.all(list('friends').map(async f=>{try{return[f,read(await profile(f))]}catch(e){return[f,null]}}));if(my!==view)return;
     area.textContent='';pending=asks.length;fb.textContent='👥 أصحابي'+(pending?' ('+pending+')':'');
     asks.forEach(f=>{const r=el('div','',null,area,'row');el('span','📩 '+f,null,r);el('button','✓ قبول',()=>accept(f).then(draw,e=>n.textContent=oops(e)),r,'yes');el('button','✕',()=>drop(ses.user,f).then(draw,e=>n.textContent=oops(e)),r,'no')});
     rows.sort((a,b)=>(b[1]&&b[1].on?1:0)-(a[1]&&a[1].on?1:0)).forEach(([f,d])=>{const r=el('div','',null,area,'row');el('span',(d?(d.on?'🟢 ':'🔴 '):'⚪ ')+f+(d?' — م'+(d.cp+1):''),null,r);el('button','👤 ملفه',()=>showOther(f),r)});
-    if(!asks.length&&!rows.length)el('p','ما عندك أصحاب لسه',null,area);setTimeout(draw,15000)};
+    if(!asks.length&&!rows.length)el('p','ما عندك أصحاب لسه',null,area);clearTimeout(timer);timer=setTimeout(draw,15000)};
   draw()}
 async function showOther(name){const my=open_('other');el('p','⏳');let d;try{d=read(await profile(name))}catch(e){box.textContent='';el('p',oops(e))}
   if(my!==view)return;if(d){box.textContent='';card(name,d).state.textContent=d.on?'🟢 أونلاين':'🔴 مو موجود'}
