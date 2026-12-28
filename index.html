@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="19">
+<meta name="game-version" content="20">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -173,11 +173,11 @@ const connect=()=>new Promise((ok,no)=>{if(client&&client.connected)return ok();
   const t=setTimeout(()=>no(Error('timeout')),9000);client.once('connect',()=>{clearTimeout(t);ok()})});
 async function join(name){await connect();const c=client,base='cloudjump-x7q2/'+name+'/',seen=new Map();
   const on=(topic,msg)=>{if(!topic.startsWith(base))return;const k=topic.slice(base.length);if(k===id||msg.length>800)return;
-    try{const d=JSON.parse(msg.toString());if(d&&typeof d==='object')seen.set(k,{d,at:Date.now()})}catch(e){}};
+    try{const d=JSON.parse(msg.toString());if(d&&d.bye){seen.delete(k);return}if(d&&typeof d==='object')seen.set(k,{d,at:Date.now()})}catch(e){}};
   c.on('message',on);await new Promise((ok,no)=>c.subscribe(base+'+',e=>e?no(e):ok()));
   return{me:id,presence:async d=>{if(c.connected)c.publish(base+id,JSON.stringify(d))},
     peers:()=>{const out=[];for(const [k,v] of seen){if(Date.now()-v.at>15000)seen.delete(k);else out.push({peer:k,presence:v.d,sameTab:false})}return out},
-    leave:async()=>{c.off('message',on);c.unsubscribe(base+'+')}}}
+    leave:async()=>{if(c.connected)c.publish(base+id,'{"bye":1}');c.off('message',on);c.unsubscribe(base+'+')}}}
 window.claude={use:async()=>({join})};})();
 
 </script>
@@ -560,7 +560,11 @@ nameBox.oninput=()=>{nick=nameBox.value;try{localStorage.setItem('nick',nick)}ca
 nameBox.onkeydown=nameBox.onkeyup=e=>e.stopPropagation();
 $('play').before(nameBox);
 const board=document.createElement('div');board.style.cssText='position:absolute;top:72px;left:10px;font-size:15px;white-space:pre;pointer-events:none;background:var(--paper);border-radius:10px;padding:4px 10px;display:none';$('hud').after(board);
-function label(text){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');if(g){g.font='36px Tahoma';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#1d2350';g.fillStyle='#fff';g.strokeText(text,128,44);g.fillText(text,128,44)}
+const BAD=new Set('كس كسمك كسامك كسختك شرموط شرموطه شراميط منيوك منيك نيك انيك انيكك ينيك متناك قحبه قحاب عرص معرص خول زب زبي طيز طيزك لوطي ديوث fuck fucking fucker shit bitch dick pussy asshole cunt porn sex nigger nigga slut whore motherfucker'.split(' '));
+const norm=w=>w.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/(.)\1{2,}/g,'$1');
+const isBad=w=>{const x=norm(w),y=x.replace(/^(يا|و)?(ال)?/,'');return BAD.has(x)||BAD.has(y)};
+function filter(t){return String(t).replace(/[\p{L}\p{M}]+/gu,w=>isBad(w)?'***':w)}
+function label(text){text=filter(text);const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');if(g){g.font='36px Tahoma';g.textAlign='center';g.lineWidth=6;g.strokeStyle='#1d2350';g.fillStyle='#fff';g.strokeText(text,128,44);g.fillText(text,128,44)}
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));sp.scale.set(2.4,.6,1);sp.position.y=3;return sp}
 function avatar(){const g=new THREE.Group();scene.add(g);return{g,m:null,look:null,tag:null,name:null,to:new THREE.Vector3()}}
 // شخصية اللاعب الثاني: نسخة من الشخصية الكاملة بلبسه
@@ -645,7 +649,8 @@ online.append(document.createElement('br'),codeBox);
 btn('ادخل',()=>{const c=codeBox.value.trim();if(/^\d{4}$/.test(c))enter(c);else note.textContent='الرمز 4 أرقام إنجليزية'},online);
 online.append(note);online.style.display='none';
 $('play').before(menu,online);
-const home=btn('🏠',()=>{playing=false;$('start').style.display='flex'},$('game'));home.style.cssText+=';position:absolute;top:104px;right:10px;margin:0';$('game').insertBefore(home,$('start'));
+let canResume=false,resumeYaw=0;
+const home=btn('🏠',()=>{if($('start').style.display==='none'&&!won){canResume=true;resumeYaw=yaw}playing=false;$('start').style.display='flex'},$('game'));home.style.cssText+=';position:absolute;top:104px;right:10px;margin:0';$('game').insertBefore(home,$('start'));
 $('start').style.overflowY='auto';
 
 // الهدية اليومية
@@ -668,7 +673,8 @@ const dock=document.createElement('div');dock.id='dock';const tiles=document.cre
 const small=[...$('start').children].filter(e=>e.tagName==='BUTTON'&&e!==$('play'));
 small.forEach(b=>tiles.append(b));
 const how=btn('كيف ألعب؟',()=>{$('info').hidden=!$('info').hidden},dock);how.id='how';
-dock.prepend(nameBox,menu,online,tiles);dock.append($('info'));$('start').append(dock);$('info').hidden=true;
+dock.prepend(nameBox,menu,online,tiles);
+const resume=btn('▶️ استئناف',()=>{if(!canResume)return;yaw=resumeYaw;playing=true;$('start').style.display='none'},dock);resume.style.display='none';dock.prepend(resume);dock.append($('info'));$('start').append(dock);$('info').hidden=true;
 
 mb.id='mute';sb.id='cart';home.id='homeb';
 const prog=document.createElement('div');prog.id='prog';const bar=document.createElement('i');prog.append(bar);$('hud').after(prog);
@@ -867,7 +873,7 @@ function loop(now){
   for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.life-=fd;b.v.y-=12*fd;b.m.position.addScaledVector(b.v,fd);b.m.scale.setScalar(Math.max(Math.min(b.life/.7,1),.01));if(b.life<=0){scene.remove(b.m);b.m.material.dispose();bits.splice(i,1)}}
   squash*=.86;hero.scale.set(1-squash*.6,1+squash,1-squash*.6);
   sun.position.set(P.x+5,P.y+12,P.z+4);sun.target.position.set(P.x,P.y,P.z);
-  const inMenu=$('start').style.display!=='none';$('game').classList?.toggle?.('menu',inMenu);
+  const inMenu=$('start').style.display!=='none';if(!inMenu)canResume=false;resume.style.display=canResume?'':'none';$('game').classList?.toggle?.('menu',inMenu);
   {const W=$('game').clientWidth,H=$('game').clientHeight;if(inMenu&&W>H)cam.setViewOffset(W,H,W*.22,0,W,H);else if(cam.view&&cam.view.enabled)cam.clearViewOffset()}
   if(inMenu){yaw=now*.0003;hero.rotation.y=0;wal.textContent='★ '+wallet}
   const far=inMenu?5.5:8;
@@ -970,7 +976,7 @@ const inp=el('input',form,'','flex:1;min-width:0;border:0;border-radius:8px;padd
 inp.maxLength=50;inp.placeholder='اضغط هنا للكتابة';inp.enterKeyHint='send';
 const sb=el('button',form,'➤','border:0;border-radius:8px;padding:0 12px;background:#0a84ff;color:#fff;transform:scaleX(-1)');
 tog.onclick=()=>{open=!open;win.style.display=open?'block':'none';tog.textContent='💬'};
-function line(n,t,peer){const d=el('div',log,'','padding:1px 2px;word-break:break-word');
+function line(n,t,peer){n=filter(n);t=filter(t);const d=el('div',log,'','padding:1px 2px;word-break:break-word');
  if(n){const h=[...n].reduce((a,c)=>a+c.charCodeAt(0),0)*47%360;el('b',d,'['+n+']: ','color:hsl('+h+',90%,70%)')}el('span',d,t);
  if(peer)d.onclick=()=>{muted.add(peer);d.textContent='🔇 انكتم '+n};while(log.children.length>40)log.firstChild.remove();log.scrollTop=1e6;if(!open&&peer)tog.textContent='🔴'}
 line('','اكتب رسالتك وكلم اللي في العالم');
