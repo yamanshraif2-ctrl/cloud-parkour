@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="18">
+<meta name="game-version" content="19">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -1014,17 +1014,37 @@ async function token(){if(idToken&&Date.now()<expires)return idToken;
 const auth=async()=>({Authorization:'Bearer '+await token()});
 async function pull(){try{const j=await call(DOC+ses.uid,{headers:await auth()});return j.fields.data.stringValue}catch(e){if(e.status===404)return null;throw e}}
 async function push(){const data=snap();await call(DOC+ses.uid,{method:'PATCH',headers:{...await auth(),'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:data}}})});ls.setItem('synced',data)}
+function merge(base,local,cloud){const B=JSON.parse(base),L=JSON.parse(local),C=JSON.parse(cloud),out={};
+  const arr=s=>{try{const a=JSON.parse(s);return Array.isArray(a)?a:[]}catch(e){return[]}},n=s=>+s||0;
+  for(const k of KEYS){const b=B[k],l=L[k],c=C[k];let v;
+    if(l===b)v=c;else if(c===b||c===undefined)v=l;else if(l===undefined)v=c;
+    else if(k==='wallet')v=String(Math.max(0,n(c)+n(l)-n(b)));
+    else if(k==='owned'||k==='ach'||k==='coinsGot')v=JSON.stringify([...new Set([...arr(c),...arr(l)])]);
+    else if(k==='cp'||k==='top'||k==='gotGift')v=String(Math.max(n(l),n(c)));
+    else if(k==='best30')v=String(Math.min(n(l),n(c)));
+    else v=l;
+    if(typeof v==='string')out[k]=v}
+  return JSON.stringify(out)}
+const upload=async data=>call(DOC+ses.uid,{method:'PATCH',headers:{...await auth(),'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:data}}})});
+// يقرأ السحابة قبل الرفع ويدمج، عشان جهاز ما يمسح تقدم جهاز
+async function commit(){const cloud=await pull(),base=ls.getItem('synced'),local=snap();
+  const next=cloud&&cloud!==base?(base?merge(base,local,cloud):cloud):local;
+  if(next!==local&&document.getElementById('start').style.display==='none')return false;
+  if(next!==cloud)await upload(next);
+  if(next!==local){restore(next);if(box.style.display==='flex'&&page==='friends')tmp('reopen','1');location.reload()}else ls.setItem('synced',next);
+  return true}
 async function banned(name){try{const f=(await call(DOC.replace('/saves/','/bans/')+name,{headers:await auth()})).fields||{};
   const until=+((f.until||{}).integerValue)||0;if((f.on||{}).stringValue!=='1'||(until&&Date.now()>until))return null;
   return until?'🚫 حسابك محظور لين '+new Date(until).toLocaleString('en-GB',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'🚫 حسابك محظور حظر دائم'}catch(e){return null}}
+let asked='';
 async function enter(user,pass,isNew){user=user.trim().toLowerCase();
   if(!/^[a-z0-9_]{3,16}$/.test(user))throw Error('BAD_USER');if(pass.length<6)throw Error('WEAK_PASSWORD');
   const j=await call('https://identitytoolkit.googleapis.com/v1/accounts:'+(isNew?'signUp':'signInWithPassword')+'?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:user+'@cloudjump.game',password:pass,returnSecureToken:true})});
   ses={uid:j.localId,refresh:j.refreshToken,user};idToken=j.idToken;expires=Date.now()+3000000;
   const msg=isNew?null:await banned(user);if(msg)throw Error('BAN:'+msg);
-  const cloud=isNew?null:await pull();if(cloud)restore(cloud);else await push();
+  const cloud=isNew?null:await pull();if(cloud){const guest=+ls.getItem('cp')||+ls.getItem('wallet')||(ls.getItem('owned')||'[]')!=='[]';if(guest&&asked!==user){asked=user;throw Error('ASK')}restore(cloud)}else await push();
   ls.setItem('ses',JSON.stringify(ses));location.reload()}
-const why=e=>{const m=e.message;return m.startsWith('BAN:')?m.slice(4):m.includes('EMAIL_EXISTS')?'اليوزر مأخوذ، جرب غيره':/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)?'اليوزر أو كلمة السر غلط':m==='BAD_USER'?'اليوزر: من 3 إلى 16 حرف إنجليزي أو أرقام':m.includes('WEAK_PASSWORD')?'كلمة السر 6 خانات على الأقل':'ما قدرنا نتصل: '+m};
+const why=e=>{const m=e.message;return m==='ASK'?'تنبيه: تقدم الضيف على هالجهاز رح ينمسح. اضغط «دخول» مرة ثانية للتأكيد':m.startsWith('BAN:')?m.slice(4):m.includes('EMAIL_EXISTS')?'اليوزر مأخوذ، جرب غيره':/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)?'اليوزر أو كلمة السر غلط':m==='BAD_USER'?'اليوزر: من 3 إلى 16 حرف إنجليزي أو أرقام':m.includes('WEAK_PASSWORD')?'كلمة السر 6 خانات على الأقل':'ما قدرنا نتصل: '+m};
 const box=document.createElement('div');box.id='acc';box.style.cssText='position:absolute;inset:0;z-index:9;visibility:visible;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:30px 16px';
 document.getElementById('game').append(box);
 function el(tag,text,fn,parent,cls){const x=document.createElement(tag);x.textContent=text||'';if(cls)x.className=cls;if(fn)x.onclick=fn;(parent||box).append(x);return x}
@@ -1061,7 +1081,7 @@ function show(){const my=open_('me');
       catch(e){k.state.textContent='🔴 غير متصل'}})();
     const n=el('p',failed?'آخر حفظ ما نجح: '+failed:'تقدمك ينحفظ تلقائياً ✓');
     el('button','👥 أصحابي',showFriends);
-    el('button','تسجيل خروج',async()=>{try{await push()}catch(e){n.textContent='ما انحفظ تقدمك، شغّل النت قبل الخروج';return}ses=null;KEYS.concat('ses','synced').forEach(x=>ls.removeItem(x));location.reload()});
+    el('button','تسجيل خروج',async()=>{try{if(!await commit())return}catch(e){n.textContent='ما انحفظ تقدمك، شغّل النت قبل الخروج';return}ses=null;KEYS.concat('ses','synced').forEach(x=>ls.removeItem(x));location.reload()});
     el('button','رجوع',close);return}
   el('h2','تسجيل الدخول');const u=field('اليوزر (إنجليزي)','text'),p=field('كلمة السر','password'),n=el('p',ls.getItem('banMsg')||'');ls.removeItem('banMsg');
   const go=async isNew=>{if(busy)return;busy=true;n.textContent='لحظة...';try{await enter(u.value,p.value,isNew)}catch(e){ses=null;n.textContent=why(e)}busy=false};
@@ -1174,12 +1194,13 @@ el('button','🏆 المتصدرين',showTop,tiles);score();setInterval(score,1
 if(ses&&ses.user===OWNER)el('button','👑 الأونر',showOwner,tiles);
 beat();setInterval(beat,30000);check();setInterval(check,30000);
 if(tmp('reopen')==='1'){tmp('reopen','0');setTimeout(showFriends,0)}
-async function sync(start){if(!ses||busy)return;busy=true;
-  try{if(start&&ls.getItem('synced')===snap()){const c=await pull();if(c&&c!==snap()&&!tmp('pulled')){tmp('pulled','1');restore(c);if(box.style.display==='flex'&&page==='friends')tmp('reopen','1');location.reload()}}else if(ls.getItem('synced')!==snap())await push();failed=''}catch(e){failed=e.message}busy=false}
+let lastSync=0;
+async function sync(force){if(!ses||busy)return;if(!force&&(ls.getItem('synced')===snap()||Date.now()-lastSync<20000))return;busy=true;lastSync=Date.now();
+  try{await commit();failed=''}catch(e){failed=e.message}busy=false}
 if(ses)sync(true);else show();
 setInterval(()=>sync(false),2000);
-window.addEventListener('pagehide',()=>sync(false));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)sync(false)});})();
+window.addEventListener('pagehide',()=>sync(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)sync(true)});})();
 
 </script></body>
 </html>
