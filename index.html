@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="16">
+<meta name="game-version" content="17">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -1133,15 +1133,22 @@ function showOwner(){open_('owner');box.className='owner';
   act(stars,'⚡ مضاعفة ساعة',()=>setLive({doubleUntil:I(Date.now()+36e5)}),'b');
   act(bans,'🚫 احظر',async()=>{const x=target();if(!x)return 'اكتب يوزر المحظور';const hours=Math.max(0,+h.value||0);await call(BANS+x,await json({on:S('1'),until:I(hours?Date.now()+Math.round(hours*36e5):0)}));return hours?'انحظر '+hours+' ساعة':'انحظر حظر دائم'},'r');
   act(bans,'✅ فك الحظر',async()=>{const x=target();if(!x)return 'اكتب يوزر المحظور';await call(BANS+x,await json({on:S('0')}))},'g');
+  const codes=card('🎟️ كود جديد'),cv=input(codes,'عدد النجوم','number');n.style.userSelect=n.style.webkitUserSelect='text';
+  const make=reward=>async()=>{const amount=Math.min(100000,Math.floor(+cv.value||0));if(!reward&&amount<1)return 'اكتب عدد النجوم';
+    const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>abc[b%32]).join('');
+    await call(CODE+await hashOf(c),await json(reward?{item:S(reward)}:{amount:I(amount)}));return 'الكود (انسخه هلأ): '+c};
+  act(codes,'⭐ كود نجوم',make(),'y');act(codes,'👑 كود التاج',make('hat17'),'b');act(codes,'💎 كود الماسي',make('color11'),'g');
   act(all,'📢 أرسل',async()=>{const t=m.value.trim();if(!t)return 'اكتب النص';await setLive({news:S(t),newsId:S(Date.now())})},'y');
   act(all,'🗑️ امسح',()=>setLive({news:S('')}),'r')}
 // أكواد الاستبدال (كل كود مرة وحدة لكل اللاعبين)
-const CODES={'29af727629a3597ef3b805da0d63b81fd994a00e875508bab5f0923cbaf52f9d':'hat17','43df74f46cb42fca697331d52273ef0d7b9c501478e1f801c54ecaf01e02ec34':'hat17','1a2250cbf80bf269d2b08c19979f8cec216a89476e47f161574c3e52d5013635':'hat17','2d18ecae481a0bbf1c0c76137512ecc0d29c09630f8c7cdccc8260cce3ef2edf':'hat17','5b5da1057234f74753c5b5ac53ed863caaea93ff31326916616137f23bd2883d':'hat17','5825d8d7ca366f8b67c7655a6a79100d675ca89c9369d6eb300c6d0e22b9ed14':'color11','e64f6117b82561f6dfc926a12bc42b8b73918f866a2a942f0616f0dd83368dfb':'color11','6c092ebe667aebe9a7956696d6a95c61d4f65354cf59033b0ff38438b90731fb':'color11','fe5105475562ef85f356db04c9963ec9511cca6ebd90a236b1d2da6624aae708':'color11','2823094be99611aab8b680687ff31b9e508e3263fc88b1a8485565ee1af2b76f':'color11','1bd6269788d6da43f4aaeaae3e564b46be19a8a63faed49dd1d5ef3e8c6248cd':100,'7585482bba43f141623dcd9a222773f5bb7059e1736d1732eed729b744592372':100,'cfd89ea49e6f838bd9f0b3b84e2a1a65257f06a6224b3f0dc9d13d253d5ad1d6':100,'d20e9a02976e093fcaeb9c887e88c97d8a9a45520a7ae80ee4e2c5285eaa10cc':100,'1263b431dd689aa26c3b3747e95c636eab31b25b83f2e10acd0c88164b64000f':100,'8d538ab2468d1c7b39dd824d676ea04272065b4fbd1f3f6613af626b94a09659':100,'e0abea1610d38e03ca55c1a232eef5d706b5e49ae8b3a157e160771c2ad09511':100,'61c8efad4728b9dfcaf8ccad867841e168923e0481d080a3f6b0ca8cdf779ea5':100,'ecd8b4a47484eee43c5aabd8a5c2cf2b2843183083c01d1818be4cfcf6017f11':100,'2ffa94db9409ad636025597dd74d31834d0537ef736abe479ad810fe98b15a72':100,'710aa50fb3b840967b03395a267bd2d0830a563a27be608c49c59eecc2771d9b':100,'fea51f95845b7eb67d9dd211eca693290fa9f000e3e921a48b886986f5b8a168':100,'9ffe39c5eaaafcd10a24ae81802ff0d8e4e7c00f2a427e3553ee654c687d90a7':300,'84d199c10ce6e8f5d49f5fd2fc91210cb57fe95fd94d4de1c5dd6ee358c9e8e9':300,'2a2cd68398c89baf8ee296cbf60f6385edb758427e49db46abb353a521df07f6':300,'b506a238f5136b5f0fe017a010bb668f52104e9a0213c79a3d7772caf1b4f0a6':300,'1d4073bee4d3c66ad57401c38d66cc0ffa82e23871dfa40a8d0b665f727ba2cd':300,'c113b18a848b9c65b7c39de98c1ada947b783703f438e3ba60baa96488762829':300,'821ba3616c6312b880c74cf23c9a79508d687e5e0e92c24da444f00e5861219e':300,'5ef03fe37bfde6af0f94af51ccb07e6d45688ca9f06a7de9b84bddd6185298d6':300},USED=DOC.replace('/saves/','/redeemed');
+const USED=DOC.replace('/saves/','/redeemed'),CODE=DOC.replace('/saves/','/codes/');
+const hashOf=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 function showCodes(){open_('codes');el('h2','🎟️ استبدال كود');
   if(!ses){el('p','سجل دخول من 👤 ملفي أول');el('button','رجوع',close);return}
   const u=field('اكتب الكود','text'),n=el('p');
   el('button','استبدل',async()=>{if(busy)return;const code=u.value.toUpperCase().replace(/[^A-Z0-9]/g,'');busy=true;n.textContent='لحظة...';
-    try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code)))].map(b=>b.toString(16).padStart(2,'0')).join(''),r=CODES[h];
+    try{const h=await hashOf(code);let r=null;
+      try{const f=(await call(CODE+h,{headers:await auth()})).fields||{};r=f.item?f.item.stringValue:+((f.amount||{}).integerValue)||0}catch(e){if(e.status!==404)throw e}
       if(!r)n.textContent='الكود غلط';
       else if(typeof r==='string'&&owned.includes(r))n.textContent='هذي الجائزة عندك، عط الكود لصاحبك';
       else{await call(USED+'?documentId='+h,{method:'POST',headers:{...await auth(),'Content-Type':'application/json'},body:JSON.stringify({fields:{user:S(ses.user)}})});
