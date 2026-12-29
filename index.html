@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="21">
+<meta name="game-version" content="22">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -483,7 +483,7 @@ stick.onpointerdown=e=>{sid=e.pointerId;stick.setPointerCapture(sid);moveStick(e
 stick.onpointermove=e=>{if(e.pointerId===sid)moveStick(e)};
 stick.onpointerup=stick.onpointercancel=()=>{sid=null;mx=my=0;knob.style.transform=''};
 R.domElement.onpointerdown=e=>{lid=e.pointerId;lx=e.clientX;R.domElement.setPointerCapture(lid)};
-R.domElement.onpointermove=e=>{if(e.pointerId===lid){yaw-=(e.clientX-lx)*.008;lx=e.clientX}};
+R.domElement.onpointermove=e=>{if(e.pointerId===lid){yaw-=(e.clientX-lx)*.008*(window.sens||1);lx=e.clientX}};
 R.domElement.onpointerup=R.domElement.onpointercancel=()=>lid=null;
 
 const over=p=>!p.off&&Math.abs(P.x-p.x)<p.w/2+.3&&Math.abs(P.z-p.z)<p.d/2+.3;
@@ -674,6 +674,13 @@ const small=[...$('start').children].filter(e=>e.tagName==='BUTTON'&&e!==$('play
 small.forEach(b=>tiles.append(b));
 const how=btn('كيف ألعب؟',()=>{$('info').hidden=!$('info').hidden},dock);how.id='how';
 dock.prepend(nameBox,menu,online,tiles);
+const LOOK=[['بطيء',.6],['عادي',1],['سريع',1.6]];
+const pref=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:+v}catch(e){return d}},keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let low=pref('lowq',0),look=LOOK[pref('look',1)]?pref('look',1):1;
+const opts=document.createElement('div');opts.style.cssText='display:none;gap:8px;justify-content:center;flex-wrap:wrap';
+const qb=btn('',()=>{low=low?0:1;keep('lowq',low);apply()},opts),lb=btn('',()=>{look=(look+1)%3;keep('look',look);apply()},opts);
+function apply(){R.setPixelRatio(low?1:Math.min(devicePixelRatio,1.5));sun.castShadow=!low;resize();window.sens=LOOK[look][1];qb.textContent='🎨 الجودة: '+(low?'خفيفة':'عالية');lb.textContent='🎮 لف الكاميرا: '+LOOK[look][0]}
+apply();btn('⚙️ الإعدادات',()=>{opts.style.display=opts.style.display==='none'?'flex':'none'},tiles);dock.append(opts);
 const resume=btn('▶️ استئناف',()=>{if(!canResume)return;yaw=resumeYaw;playing=true;$('start').style.display='none'},dock);resume.style.display='none';dock.prepend(resume);dock.append($('info'));$('start').append(dock);$('info').hidden=true;
 
 mb.id='mute';sb.id='cart';home.id='homeb';
@@ -1128,7 +1135,7 @@ async function showFriends(){const my=open_('friends');el('h2','👥 أصحاب�
     area.textContent='';pending=asks.length;fb.textContent='👥 أصحابي'+(pending?' ('+pending+')':'');
     asks.forEach(f=>{const r=el('div','',null,area,'row');el('span','📩 '+f,null,r);el('button','✓ قبول',()=>accept(f).then(draw,e=>n.textContent=oops(e)),r,'yes');el('button','✕',()=>drop(ses.user,f).then(draw,e=>n.textContent=oops(e)),r,'no')});
     rows.sort((a,b)=>(b[1]&&b[1].on?1:0)-(a[1]&&a[1].on?1:0)).forEach(([f,d])=>{const r=el('div','',null,area,'row');el('span',(d?(d.on?'🟢 ':'🔴 '):'⚪ ')+f+(d?' — م'+(d.cp+1):''),null,r);el('button','👤 ملفه',()=>showOther(f),r)});
-    if(!asks.length&&!rows.length)el('p','ما عندك أصحاب لسه',null,area);clearTimeout(timer);timer=setTimeout(draw,15000)};
+    if(!asks.length&&!rows.length)el('p','ما عندك أصحاب لسه',null,area);clearTimeout(timer);timer=setTimeout(draw,30000)};
   draw()}
 async function showOther(name){const my=open_('other');el('p','⏳');let d;try{d=read(await profile(name))}catch(e){box.textContent='';el('p',oops(e))}
   if(my!==view)return;if(d){box.textContent='';card(name,d).state.textContent=d.on?'🟢 أونلاين':'🔴 مو موجود'}
@@ -1200,7 +1207,7 @@ async function showTop(){const my=open_('top');el('h2','🏆 المتصدرين'
   catch(e){n.textContent=oops(e)}}
 el('button','🏆 المتصدرين',showTop,tiles);score();setInterval(score,10000);
 if(ses&&ses.user===OWNER)el('button','👑 الأونر',showOwner,tiles);
-beat();setInterval(beat,30000);check();setInterval(check,30000);
+beat();setInterval(beat,60000);check();setInterval(check,90000);
 if(tmp('reopen')==='1'){tmp('reopen','0');setTimeout(showFriends,0)}
 let lastSync=0;
 async function sync(force){if(!ses||busy)return;if(!force&&(ls.getItem('synced')===snap()||Date.now()-lastSync<20000))return;busy=true;lastSync=Date.now();
