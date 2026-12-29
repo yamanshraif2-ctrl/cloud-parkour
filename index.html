@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="24">
+<meta name="game-version" content="25">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -1221,5 +1221,38 @@ setInterval(()=>sync(false),2000);
 window.addEventListener('pagehide',()=>sync(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sync(true)});})();
 
-</script></body>
+</script><style id="ui25">
+#start{font-family:Lalezar,Tahoma,sans-serif}
+#start h1:not(.win){font-size:64px!important;line-height:.95!important;color:#ffe14d!important;-webkit-text-stroke:10px #2a1466;paint-order:stroke fill;text-shadow:0 4px 0 #ff7a2f,0 9px 0 #2a1466,0 18px 24px #0007!important;rotate:-3deg;animation:float 4s ease-in-out infinite}
+#wal{background:#2a1466;border:3px solid #ffe14d!important;border-radius:99px;padding:2px 20px;color:#ffe14d;box-shadow:0 5px 0 #0004}
+#start #modes{display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;width:100%}
+#start #modes button{position:relative;overflow:hidden;width:100%!important;margin:0!important;min-height:62px;font-size:18px!important;line-height:1.2;color:#fff!important;border:4px solid #2a1466!important;border-radius:22px!important;text-shadow:0 2px 0 #0007;background:linear-gradient(#4ff0a0,#0fa968)!important;box-shadow:inset 0 4px 0 #fff6,0 6px 0 #2a1466!important}
+#start #modes button:first-child{grid-column:1/-1;min-height:80px;font-size:32px!important;background:linear-gradient(#ffd93b,#ff7a1a)!important;text-shadow:0 3px 0 #9a3d00}
+#start #modes button:first-child:after{content:"";position:absolute;top:-20%;bottom:-20%;width:44px;left:-80px;background:#fff7;rotate:20deg;animation:shine 3.5s infinite}
+#start #modes button:nth-child(n+2){grid-column:auto!important}#start #modes button:nth-child(3){background:linear-gradient(#6fd6ff,#2b62e8)!important}
+#start #modes button:active,#start #tiles button:active{transform:translateY(5px);box-shadow:none!important}
+#start #dock input{border:4px solid #2a1466!important;border-radius:99px!important;text-align:center;font-family:inherit}
+#start #tiles button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#fff,#d9e9ff)!important;color:#2a1466!important;border:3px solid #2a1466!important;border-radius:18px!important;box-shadow:0 4px 0 #2a1466!important;text-shadow:none!important;font-family:inherit!important}
+#start #tiles button:before{content:attr(data-i);font-size:23px;line-height:1.15}
+#start button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#acc:not(.owner){background:radial-gradient(ellipse at 50% 112%,#fff 0 20%,#fff0 55%),linear-gradient(#2a1466,#6a4be8 45%,#ff9a76 85%)!important}
+#acc:not(.owner) input{border:4px solid #2a1466!important;border-radius:99px!important}
+@keyframes shine{40%,100%{left:120%}}
+@media (orientation:landscape){
+#start{overflow:hidden!important;background:radial-gradient(ellipse at 88% 40%,#3a1c8ae6,#3a1c8a00 55%),linear-gradient(#5b2fc0aa,#ff8fa033 45%,#0000 65%,#2a1466cc)!important}
+#start{justify-content:flex-start!important}#start h1:not(.win){font-size:48px!important;width:330px!important;margin-top:18px!important;margin-bottom:6px!important}
+#start #dock{width:330px!important}
+#wal{left:14px;top:10px}
+#start #how{position:absolute;left:14px;top:62px;color:#fff!important}
+#start #modes button{min-height:54px}
+#start #modes button:first-child{min-height:68px}
+#start #tiles{position:absolute;left:10px;right:10px;bottom:9px;width:auto!important;display:flex!important;gap:6px!important}
+#start #tiles button{flex:1;min-width:0;min-height:60px!important;font-size:12px!important;padding:2px!important;line-height:1.1}
+}
+@media (prefers-reduced-motion:reduce){#start *,#start *:after{animation:none!important}}
+</style>
+<script>
+document.querySelectorAll('#tiles button').forEach(b=>{const t=b.textContent.trim(),m=t.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*(.*)$/u);if(m){b.dataset.i=m[1];b.textContent=m[2]}else b.dataset.i=t.includes('المتجر')?'🛒':'🔄'});
+</script>
+</body>
 </html>
