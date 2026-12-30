@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="27">
+<meta name="game-version" content="28">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -1234,6 +1234,19 @@ async function showTop(){const my=open_('top');el('h2','🏆 المتصدرين'
       el('span',(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+name+(name===ses.user?' (أنت)':''),null,r);el('span',mmss(+d.fields.time.integerValue),null,r)})}
   catch(e){n.textContent=oops(e)}}
 el('button','🏆 المتصدرين',showTop,tiles);score();setInterval(score,10000);
+// متصدرين النجوم (بدون الأونر)
+const STARS=DOC.replace('/saves/','/stars');let sentStars=-1;
+async function sendStars(){const s=Math.floor(num('wallet'));if(!ses||ses.user===OWNER||s===sentStars)return;
+  try{await call(STARS+'/'+ses.user,await json({stars:I(s)}));sentStars=s}catch(e){if(e.status===403)sentStars=s}}
+async function showStars(){const my=open_('stars');el('h2','⭐ متصدرين النجوم');
+  if(!ses){el('p','سجل دخول من 👤 ملفي أول');el('button','رجوع',close);return}
+  const n=el('p','⏳'),area=el('div','',null,box,'list');el('button','رجوع',close);
+  try{await sendStars();const j=await call(STARS+'?orderBy=stars%20desc&pageSize=51',{headers:await auth()});if(my!==view)return;
+    const docs=(j.documents||[]).filter(d=>d.name.split('/').pop()!==OWNER).slice(0,50);n.textContent=docs.length?'':'ما في حدا لسه';
+    docs.forEach((d,i)=>{const name=d.name.split('/').pop(),r=el('div','',null,area,'row');
+      el('span',(['🥇','🥈','🥉'][i]||(i+1)+'.')+' '+name+(name===ses.user?' (أنت)':''),null,r);el('span','★ '+d.fields.stars.integerValue,null,r)})}
+  catch(e){n.textContent=oops(e)}}
+el('button','⭐ متصدرين النجوم',showStars,tiles);sendStars();setInterval(sendStars,60000);
 if(ses&&ses.user===OWNER)el('button','👑 الأونر',showOwner,tiles);
 beat();setInterval(beat,60000);check();setInterval(check,90000);
 if(tmp('reopen')==='1'){tmp('reopen','0');setTimeout(showFriends,0)}
