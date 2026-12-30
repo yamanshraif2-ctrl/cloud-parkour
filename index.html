@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="29">
+<meta name="game-version" content="30">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -610,6 +610,10 @@ function syncPeers(){const seen=new Set(),rows=[];
   const medal=['🥇','🥈','🥉'],line=(a,i)=>a[2]?(medal[i]||'🏁')+' '+a[0]+': '+fmt(a[2]):a[0]+': مرحلة '+a[1];
   if(myFinish&&won){$('info').hidden=false;$('info').textContent='🏆 لوحة الفوز\n'+rows.slice(0,8).map(line).join('\n')+(prize?'\nجائزتك ★ '+prize:'');$('info').style.whiteSpace='pre-line'}
   board.textContent=code+'\nمتصلين: '+rows.length+'/'+MAX+'\n'+rows.slice(0,5).map(line).join('\n');board.style.display='block'}
+let selfTag=null,selfKey='';
+function selfName(){const n=myName(),v=VERIFIED.includes(n),show=v||!!net,key=show?n+v:'';
+  if(key!==selfKey){selfKey=key;if(selfTag){scene.remove(selfTag);selfTag.material.map.dispose();selfTag.material.dispose();selfTag=null}if(show){selfTag=label(n,v);scene.add(selfTag)}}
+  if(selfTag)selfTag.position.set(P.x,P.y+3,P.z)}
 function netTick(now){if(!net)return;
   nick=myName();
   if(now-lastSend>100){lastSend=now;net.presence({a:VERIFIED.includes(nick)?1:0,t:myT,n:nick.slice(0,16)||'لاعب',x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),r:+hero.rotation.y.toFixed(2),c:body.material.color.getHex(),w:[wear.hat,wear.pet,wear.head,wear.leg],q:window.xCar&&xCar().on?1:riding?2:0,j:window.jn||0,s:cp+1,f:+myFinish.toFixed(1),it:world?myIt:0,m:emo,k:emoN,...(window.xOut?xOut():{})}).catch(()=>{});if(!overflow())syncPeers()}
@@ -913,7 +917,7 @@ function loop(now){
   if(falls>seen)shake=.6;seen=falls;
   if(shake>.02){cam.position.x+=(Math.random()-.5)*shake;cam.position.y+=(Math.random()-.5)*shake;shake*=.88}
   if(playing&&ground&&Math.abs(mx)+Math.abs(my)+(keys.KeyW||keys.ArrowUp?1:0)>.3&&++dust%7===0)burst(0xe8ecff,1);
-  const acc=$('acc');if(shop.style.display!=='block'&&!(acc&&acc.style.display==='flex'))R.render(scene,cam);requestAnimationFrame(loop);
+  selfName();const acc=$('acc');if(shop.style.display!=='block'&&!(acc&&acc.style.display==='flex'))R.render(scene,cam);requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 </script>
