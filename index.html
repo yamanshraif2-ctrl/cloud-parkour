@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="35">
+<meta name="game-version" content="36">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -476,7 +476,7 @@ function draw(){const old=shop.querySelector('.cards'),y=old?old.scrollTop:0;sho
 function openInv(){openShop();inv=true;fresh=true;draw()}
 function openShop(){inv=false;pick=null;fresh=true;if(shop.style.display!=='block')paused=playing;playing=false;draw();shop.style.display='block'}
 btn('المتجر',openShop,$('start'));
-btn('ابدأ من الأول',e=>{const b=e.currentTarget;if(!b.sure){b.sure=true;b.textContent='متأكد؟';setTimeout(()=>{b.sure=false;b.textContent='ابدأ من الأول'},3000);return}b.sure=false;b.textContent='ابدأ من الأول';put('cp',0);put('run',null);solo=false;$('play').click()},$('start'));
+btn('ابدأ من الأول',e=>{const b=e.currentTarget;if(!b.sure){b.sure=true;b.textContent='متأكد؟';setTimeout(()=>{b.sure=false;b.textContent='ابدأ من الأول'},3000);return}b.sure=false;b.textContent='ابدأ من الأول';put('cp',0);put('run',null);solo=false;leave();$('play').click()},$('start'));
 const sb=btn('🛒',openShop,$('game'));sb.style.cssText+=';position:absolute;top:56px;right:10px;margin:0';$('game').insertBefore(sb,$('start'));
 const mb=document.createElement('button');mb.textContent=mute?'🔇':'🔊';mb.setAttribute('aria-label','الصوت');mb.style.cssText='position:absolute;top:56px;left:10px;font-size:20px;border:0;border-radius:10px;padding:6px 10px;background:var(--paper)';mb.onclick=()=>{mute=!mute;try{localStorage.setItem('mute',mute?'1':'0')}catch(e){}mb.textContent=mute?'🔇':'🔊'};$('hud').after(mb);
 let cp=0,falls=0,t=0,clock=0,playing=false,yaw=0,ground=null,coyote=0,buffer=0,mx=0,my=0,walk=0;
@@ -495,7 +495,7 @@ function saveRun(){if(solo&&!world&&!net&&!won)put('run',{u:runUser(),cp,clock,f
 let lastTick=performance.now();
 setInterval(()=>{const now=performance.now();if(solo&&!world&&paused&&shop.style.display==='block'&&$('start').style.display==='none')clock+=(now-lastTick)/1000;lastTick=now},200);
 setInterval(saveRun,500);addEventListener('pagehide',saveRun);document.addEventListener('visibilitychange',saveRun);
-$('play').onclick=()=>{try{ac=ac||new AudioContext()}catch(e){}won=false;world=false;riding=false;$('title').className='';$('title').textContent='قفزة السحاب';stars=0;{const g=get('coinsGot',[]);coins.forEach((c,i)=>c.visible=!g.includes(i))}{const r=net?null:get('run',null),ok=r&&r.u===runUser();cp=ok?Math.min(r.cp,checks.length-1):0;clock=ok?r.clock:0;falls=ok?r.falls:0;stars=ok?r.stars:0;fromStart=true;solo=!net;if(!net)put('cp',cp)}spawn();playing=true;$('start').style.display='none'};
+$('play').onclick=()=>{try{ac=ac||new AudioContext()}catch(e){}if(won&&net)leave();won=false;world=false;riding=false;$('title').className='';$('title').textContent='قفزة السحاب';stars=0;{const g=get('coinsGot',[]);coins.forEach((c,i)=>c.visible=!g.includes(i))}{const r=net?null:get('run',null),ok=r&&r.u===runUser();cp=ok?Math.min(r.cp,checks.length-1):0;clock=ok?r.clock:0;falls=ok?r.falls:0;stars=ok?r.stars:0;fromStart=true;solo=!net;if(!net)put('cp',cp)}spawn();playing=true;$('start').style.display='none'};
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'){e.preventDefault();if(!e.repeat)buffer=.15}});
 addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
@@ -519,11 +519,11 @@ function slide(p,a,size,prev){const half=p[size]/2+.3,d=prev-p[a];if(Math.abs(d)
 function unstick(p){if(p.top-P.y<.3){P.y=p.top;return}const dx=P.x-p.x,dz=P.z-p.z,ox=p.w/2+.3-Math.abs(dx),oz=p.d/2+.3-Math.abs(dz);
   if(ox<oz)P.x=p.x+(dx<0?-1:1)*(p.w/2+.301);else P.z=p.z+(dz<0?-1:1)*(p.d/2+.301)}
 function step(dt){
-  t+=dt;
+  if(playing)t+=dt;
   for(const p of plats)if(p.move){const x=Math.sin(t*p.move.s+p.move.ph)*p.move.amp;p.dx=x-p.x;p.x=x;p.m.position.x=x}
   for(const s of spinners)s.g.rotation.y=t*s.speed;
   for(const c of coins)c.rotation.y=t*3;
-  for(const p of plats)if(p.fade&&p.timer!==undefined){p.timer+=dt;p.off=p.timer>.7&&p.timer<3.5;p.m.visible=!p.off&&(p.timer>.7||Math.sin(p.timer*40)>-.3);if(p.timer>=3.5){p.timer=undefined;p.m.visible=true}}
+  for(const p of plats)if(p.fade&&p.timer!==undefined){if(playing)p.timer+=dt;p.off=p.timer>.7&&p.timer<3.5;p.m.visible=!p.off&&(p.timer>.7||Math.sin(p.timer*40)>-.3);if(p.timer>=3.5){p.timer=undefined;p.m.visible=true}}
   if(!playing)return;
   clock+=dt;
   for(const a of acts)a(t);
@@ -658,9 +658,9 @@ if(window.claude&&window.claude.use)window.claude.use('room').then(x=>room=x).ca
 let code='';
 $('play').style.display='none';
 const menu=document.createElement('div'),online=document.createElement('div'),note=document.createElement('p');
-function raceWin(){myFinish=(performance.now()-raceStart)/1000;const peers=net.peers().filter(q=>!q.sameTab&&typeof q.presence.n==='string');
-  prize=peers.length?[100,60,40][peers.filter(q=>q.presence.f>0&&q.presence.f<myFinish).length]||20:0;wallet+=prize;put('wallet',wallet)}
-function leave(){myFinish=0;prize=0;$('info').style.whiteSpace='';if(net)net.leave().catch(()=>{});net=null;others.forEach(o=>scene.remove(o.g));others.clear();board.style.display='none'}
+function raceWin(){if(!raceStart)return;myFinish=(performance.now()-raceStart)/1000;const peers=net.peers().filter(q=>!q.sameTab&&typeof q.presence.n==='string');
+  prize=peers.length?[100,60,40][peers.filter(q=>q.presence.f>0&&q.presence.f<myFinish).length]||20:0;wallet+=prize;put('wallet',wallet);raceStart=0}
+function leave(){raceStart=0;myFinish=0;prize=0;$('info').style.whiteSpace='';if(net)net.leave().catch(()=>{});net=null;others.forEach(o=>scene.remove(o.g));others.clear();board.style.display='none'}
 btn('العب أوفلاين (لحالك)',()=>{leave();online.style.display='none';$('play').click()},menu);
 btn('العب أونلاين (مع أصحابك)',()=>{online.style.display='block';note.textContent=room?'':'تأكد إن النت شغال.'},menu);
 // سيرفرات: الحد الأقصى 6 لاعبين
@@ -680,7 +680,7 @@ function overflow(){if(!myT||net.peers().filter(q=>q.presence.t<myT).length<MAX)
   if(w){if(worldAuto)joinWorld();else say('الروم ممتلئ (6/6)')}else{say('الروم ممتلئ (6/6)')}return true}
 async function enter(c,joining_){if(!room){note.textContent='الأونلاين مو متاح هنا';return}
   if(joining)return;joining=true;note.textContent='جاري الدخول...';
-  try{leave();net=await probe('r-'+c);if(!net){note.textContent='الروم ممتلئ (6/6)';joining=false;return}code=c;note.textContent='';online.style.display='none';
+  try{leave();won=false;net=await probe('r-'+c);if(!net){note.textContent='الروم ممتلئ (6/6)';joining=false;return}code=c;note.textContent='';online.style.display='none';
     $('play').click();cp=0;fromStart=true;spawn();raceStart=performance.now();say(joining_&&!count(net)?'ما في حدا بالروم، تأكد من الرمز':'رمز الروم: '+c)}
   catch(e){note.textContent='ما قدرنا ندخل الروم، حاول مرة ثانية'}
   joining=false}
