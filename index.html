@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="30">
+<meta name="game-version" content="31">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -1083,15 +1083,41 @@ async function commit(){const cloud=await pull(),base=ls.getItem('synced'),local
   if(next!==cloud)await upload(next);
   if(next!==local){restore(next);if(box.style.display==='flex'&&page==='friends')tmp('reopen','1');location.reload()}else ls.setItem('synced',next);
   return true}
+// يرجع {until} لو محظور، null لو لا، و undefined لو ما قدر يتأكد
 async function banned(name){try{const f=(await call(DOC.replace('/saves/','/bans/')+name,{headers:await auth()})).fields||{};
-  const until=+((f.until||{}).integerValue)||0;if((f.on||{}).stringValue!=='1'||(until&&Date.now()>until))return null;
-  return until?'🚫 حسابك محظور لين '+new Date(until).toLocaleString('en-GB',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'🚫 حسابك محظور حظر دائم'}catch(e){return null}}
+  const until=+((f.until||{}).integerValue)||0;return (f.on||{}).stringValue!=='1'||(until&&Date.now()>until)?null:{until}}catch(e){return e.status===404?null:undefined}}
+// شاشة الحظر
+let blocked=null;try{blocked=JSON.parse(ls.getItem('ban'))}catch(e){}
+function banScreen(){const d=document.createElement('div');d.id='banned';
+  d.style.cssText='position:fixed;inset:0;z-index:999;visibility:visible;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:6px;overflow-y:auto;padding:8px;text-align:center;background:linear-gradient(#7f1d1d,#1d2350);color:#fff;font:20px Lalezar,Tahoma,sans-serif';
+  const add=(tag,text,css)=>{const x=document.createElement(tag);x.textContent=text;x.style.cssText=css||'';d.append(x);return x};
+  add('div','🚫','font-size:34px');add('div','حسابك محظور','font-size:30px;color:#ffd84d');add('div','👤 '+blocked.user);
+  const when=add('div',''),left=add('div','','color:#ffd84d');
+  const tick=()=>{const u=blocked.until;if(!u){when.textContent='الحظر دائم';return}
+    when.textContent='لين: '+new Date(u).toLocaleString('en-GB',{day:'numeric',month:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    const t=Math.max(0,Math.ceil((u-Date.now())/1000)),days=Math.floor(t/86400);
+    left.textContent='⏳ باقي '+(days?days+' يوم و ':'')+[Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':');
+    if(!t)unban()};
+  const note=add('div','','font-size:16px');
+  const out=add('button','تسجيل الخروج','font:22px Lalezar,Tahoma,sans-serif;width:240px;padding:10px;border:0;border-radius:16px;background:#ffb000;color:#1d2350');
+  out.onclick=async()=>{out.disabled=true;note.textContent='لحظة...';
+    if(!blocked.fresh){try{await push()}catch(e){note.textContent='ما انحفظ تقدمك، شغّل النت وحاول مرة ثانية';out.disabled=false;return}
+      KEYS.concat('ses','synced').forEach(k=>ls.removeItem(k))}
+    ls.removeItem('ban');location.reload()};
+  document.getElementById('game').append(d);tick();setInterval(tick,1000)}
+function unban(){ls.removeItem('ban');location.reload()}
+function block(info,fresh){blocked={user:ses.user,until:info.until,ses,fresh};ls.setItem('ban',JSON.stringify(blocked))}
+let watching=false;
+async function watchBan(){if(!ses||ses.user===OWNER||watching||document.hidden)return;watching=true;
+  const r=await banned(ses.user);watching=false;
+  if(blocked){if(r===null)unban();else if(r&&r.until!==blocked.until){blocked.until=r.until;ls.setItem('ban',JSON.stringify(blocked))}}
+  else if(r&&ses){block(r,false);location.reload()}}
 let asked='';
 async function enter(user,pass,isNew){user=user.trim().toLowerCase();
   if(!/^[a-z0-9_]{3,16}$/.test(user))throw Error('BAD_USER');if(pass.length<6)throw Error('WEAK_PASSWORD');
   const j=await call('https://identitytoolkit.googleapis.com/v1/accounts:'+(isNew?'signUp':'signInWithPassword')+'?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:user+'@cloudjump.game',password:pass,returnSecureToken:true})});
   ses={uid:j.localId,refresh:j.refreshToken,user};idToken=j.idToken;expires=Date.now()+3000000;
-  const msg=isNew?null:await banned(user);if(msg)throw Error('BAN:'+msg);
+  const info=isNew?null:await banned(user);if(info&&user!==OWNER){block(info,true);banScreen();return}
   const cloud=isNew?null:await pull();if(cloud){const guest=+ls.getItem('cp')||+ls.getItem('wallet')||(ls.getItem('owned')||'[]')!=='[]';if(guest&&asked!==user){asked=user;throw Error('ASK')}restore(cloud)}else await push();
   ls.setItem('ses',JSON.stringify(ses));location.reload()}
 const why=e=>{const m=e.message;return m==='ASK'?'تنبيه: تقدم الضيف على هالجهاز رح ينمسح. اضغط «دخول» مرة ثانية للتأكيد':m.startsWith('BAN:')?m.slice(4):m.includes('EMAIL_EXISTS')?'اليوزر مأخوذ، جرب غيره':/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)?'اليوزر أو كلمة السر غلط':m==='BAD_USER'?'اليوزر: من 3 إلى 16 حرف إنجليزي أو أرقام':m.includes('WEAK_PASSWORD')?'كلمة السر 6 خانات على الأقل':'ما قدرنا نتصل: '+m};
@@ -1112,7 +1138,7 @@ const json=async body=>({method:'PATCH',headers:{...await auth(),'Content-Type':
 const S=v=>({stringValue:String(v)}),I=v=>({integerValue:String(v)});
 window.serverDay=async()=>{if(!ses)return new Date().toLocaleDateString('en-CA');const r=await call(PRO+ses.user+'?updateMask.fieldPaths=uid&updateMask.fieldPaths=seen',await json({uid:S(ses.uid),seen:I(Date.now())}));return new Date(r.updateTime).toLocaleDateString('en-CA')};
 const myStats=()=>{let w={};try{w=JSON.parse(ls.getItem('wear'))||{}}catch(e){}return{cp:Math.max(num('top'),num('cp')),stars:num('wallet'),ach:count('ach'),wear:w}};
-async function beat(){if(!ses||document.hidden)return;if(num('cp')>num('top'))ls.setItem('top',num('cp'));const m=myStats();
+async function beat(){if(!ses||blocked||document.hidden)return;if(num('cp')>num('top'))ls.setItem('top',num('cp'));const m=myStats();
   try{await call(PRO+ses.user,await json({uid:S(ses.uid),seen:I(Date.now()),cp:I(m.cp),stars:I(m.stars),ach:I(m.ach),wear:S(JSON.stringify(m.wear))}))}catch(e){}}
 const profile=async name=>(await call(PRO+name,{headers:await auth()})).fields;
 const read=f=>{let w={};try{w=JSON.parse(f.wear.stringValue)}catch(e){}const n=k=>+((f[k]||{}).integerValue)||0;return{cp:n('cp'),stars:n('stars'),ach:n('ach'),on:Date.now()-n('seen')<75000,wear:w}};
@@ -1134,7 +1160,7 @@ function show(){const my=open_('me');
     el('button','👥 أصحابي',showFriends);
     el('button','تسجيل خروج',async()=>{try{if(!await commit())return}catch(e){n.textContent='ما انحفظ تقدمك، شغّل النت قبل الخروج';return}ses=null;KEYS.concat('ses','synced').forEach(x=>ls.removeItem(x));location.reload()});
     el('button','رجوع',close);return}
-  el('h2','تسجيل الدخول');const u=field('اليوزر (إنجليزي)','text'),p=field('كلمة السر','password'),n=el('p',ls.getItem('banMsg')||'');ls.removeItem('banMsg');
+  el('h2','تسجيل الدخول');const u=field('اليوزر (إنجليزي)','text'),p=field('كلمة السر','password'),n=el('p','');
   const go=async isNew=>{if(busy)return;busy=true;n.textContent='لحظة...';try{await enter(u.value,p.value,isNew)}catch(e){ses=null;n.textContent=why(e)}busy=false};
   el('button','دخول',()=>go(false));el('button','حساب جديد',()=>go(true));el('button','العب بدون حساب',close)}
 // طلبات الصداقة
@@ -1156,9 +1182,8 @@ document.getElementById('game').append(banner);
 async function live(){try{const f=(await call(LIVE,{headers:await auth()})).fields||{},v=k=>(f[k]||{}).stringValue||'',n=k=>+((f[k]||{}).integerValue)||0;
     readNews=v('newsId');if(v('news')&&ls.getItem('readNews')!==readNews){banner.textContent='📢 '+v('news').slice(0,200)+'  ✕';banner.style.display='block'}else banner.style.display='none';
     window.double=Date.now()<n('doubleUntil');
-    const id=n('giftId');if(n('gift')>0&&id>num('gotGift')&&Date.now()-id<6048e5){ls.setItem('gotGift',id);change(n('gift'));say('🎁 هدية للكل ★ '+n('gift'))}}catch(e){}
-  if(ses&&ses.user!==OWNER){const msg=await banned(ses.user);if(msg){try{await push()}catch(e){return}ses=null;KEYS.concat('ses','synced').forEach(k=>ls.removeItem(k));ls.setItem('banMsg',msg);location.reload()}}}
-async function check(){if(!ses||document.hidden)return;try{await claim()}catch(e){}await live();try{const asks=await inbox();if(asks.length>pending)say('📩 جاك طلب صداقة من '+asks[asks.length-1]);pending=asks.length;fb.textContent='👥 أصحابي'+(pending?' ('+pending+')':'')}catch(e){}}
+    const id=n('giftId');if(n('gift')>0&&id>num('gotGift')&&Date.now()-id<6048e5){ls.setItem('gotGift',id);change(n('gift'));say('🎁 هدية للكل ★ '+n('gift'))}}catch(e){}}
+async function check(){if(!ses||blocked||document.hidden)return;try{await claim()}catch(e){}await live();try{const asks=await inbox();if(asks.length>pending)say('📩 جاك طلب صداقة من '+asks[asks.length-1]);pending=asks.length;fb.textContent='👥 أصحابي'+(pending?' ('+pending+')':'')}catch(e){}}
 async function showFriends(){const my=open_('friends');el('h2','👥 أصحابي');
   if(!ses){el('p','سجل دخول من 👤 ملفي أول');el('button','رجوع',close);return}
   const u=field('يوزر صاحبك','text'),n=el('p'),area=el('div','',null,box,'list');
@@ -1230,7 +1255,7 @@ function showCodes(){open_('codes');el('h2','🎟️ استبدال كود');
 el('button','🎒 مخزوني',openInv,tiles);el('button','🎟️ أكواد',showCodes,tiles);
 // لوحة المتصدرين (أسرع وقت)
 const SCORES=DOC.replace('/saves/','/scores');let sentTime=0;
-async function score(){const t=Math.round(num('best30')*1000);if(!ses||!t||t===sentTime)return;
+async function score(){const t=Math.round(num('best30')*1000);if(!ses||blocked||!t||t===sentTime)return;
   try{await call(SCORES+'/'+ses.user,await json({time:I(t)}));sentTime=t}catch(e){if(e.status===403)sentTime=t}}
 const mmss=ms=>Math.floor(ms/60000)+':'+(ms%60000/1000).toFixed(1).padStart(4,'0');
 async function showTop(){const my=open_('top');el('h2','🏆 المتصدرين');
@@ -1244,7 +1269,7 @@ async function showTop(){const my=open_('top');el('h2','🏆 المتصدرين'
 el('button','🏆 المتصدرين',showTop,tiles);score();setInterval(score,10000);
 // متصدرين النجوم (بدون الأونر)
 const STARS=DOC.replace('/saves/','/stars');let sentStars=-1;
-async function sendStars(){const s=Math.floor(num('wallet'));if(!ses||ses.user===OWNER||s===sentStars)return;
+async function sendStars(){const s=Math.floor(num('wallet'));if(!ses||blocked||ses.user===OWNER||s===sentStars)return;
   try{await call(STARS+'/'+ses.user,await json({stars:I(s)}));sentStars=s}catch(e){if(e.status===403)sentStars=s}}
 async function showStars(){const my=open_('stars');el('h2','⭐ متصدرين النجوم');
   if(!ses){el('p','سجل دخول من 👤 ملفي أول');el('button','رجوع',close);return}
@@ -1259,9 +1284,10 @@ if(ses&&ses.user===OWNER)el('button','👑 الأونر',showOwner,tiles);
 beat();setInterval(beat,60000);check();setInterval(check,90000);
 if(tmp('reopen')==='1'){tmp('reopen','0');setTimeout(showFriends,0)}
 let lastSync=0;
-async function sync(force){if(!ses||busy)return;if(!force&&(ls.getItem('synced')===snap()||Date.now()-lastSync<20000))return;busy=true;lastSync=Date.now();
+async function sync(force){if(!ses||blocked||busy)return;if(!force&&(ls.getItem('synced')===snap()||Date.now()-lastSync<20000))return;busy=true;lastSync=Date.now();
   try{await commit();failed=''}catch(e){failed=e.message}busy=false}
-if(ses)sync(true);else show();
+if(blocked){ses=blocked.ses;banScreen()}else if(ses)sync(true);else show();
+watchBan();setInterval(watchBan,10000);document.addEventListener('visibilitychange',watchBan);
 setInterval(()=>sync(false),2000);
 window.addEventListener('pagehide',()=>sync(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sync(true)});})();
