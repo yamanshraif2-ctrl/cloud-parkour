@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="37">
+<meta name="game-version" content="38">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -541,6 +541,7 @@ function step(dt){
   const l=Math.hypot(ix,iy);if(l>1){ix/=l;iy/=l}
   let vx=(ix*Math.cos(yaw)+iy*Math.sin(yaw))*7,vz=(-ix*Math.sin(yaw)+iy*Math.cos(yaw))*7;
   if(on.boost){vx*=2;vz*=2}
+  if(world&&window.evOn&&evOn('speed')){vx*=1.6;vz*=1.6}
   if(riding){vx*=1.8;vz*=1.8}
   if(world&&window.xCar&&xCar().on){vx*=1.9;vz*=1.9}
   if(on.reverse){vx=-vx;vz=-vz}
@@ -551,7 +552,7 @@ function step(dt){
   coyote=ground?.1:coyote-dt;buffer-=dt;
   if(buffer>0&&coyote>0){P.vy=10;buffer=coyote=0;squash=.2;burst(0xffffff,8);beep(440)}
   else if(buffer>0&&air>0){P.vy=9;air--;flip=1;window.jn=(window.jn||0)+1;buffer=0;squash=.2;burst(0x7ef9ff);beep(587)}
-  P.vy-=26*dt*(on.grav||1);const oy=P.y;P.y+=P.vy*dt;ground=null;
+  P.vy-=26*dt*(world&&window.evOn&&evOn('moon')?.45:on.grav||1);const oy=P.y;P.y+=P.vy*dt;ground=null;
   for(const p of plats){
     if(!over(p))continue;
     if(P.vy<=0&&oy>=p.top-.05&&P.y<=p.top){if(P.vy<-6){squash=-.3;burst(0xffffff,6)}air=1;P.y=p.top;P.vy=0;ground=p;P.on=p;if(p.fade&&p.timer===undefined)p.timer=0;if(p.bounce){P.vy=17;ground=null;beep(660,.25)}}
@@ -671,7 +672,7 @@ btn('العب أونلاين (مع أصحابك)',()=>{online.style.display='blo
 const MAX=6,SERVERS=30;let myT=0,worldAuto=false,worldBusy=false;
 const count=n=>n.peers().filter(q=>typeof q.presence.n==='string').length;
 async function probe(name){const n=await room.join(name);await new Promise(r=>setTimeout(r,900));if(count(n)<MAX){myT=Date.now()+Math.random();return n}await n.leave().catch(()=>{});return null}
-async function joinWorld(){if(net||worldBusy)return;if(!room){say('الأونلاين مو متاح، تأكد من النت');return}worldBusy=true;
+async function joinWorld(){if(net||worldBusy)return;if(window.maint){say('🛠️ '+window.maint);return}if(!room){say('الأونلاين مو متاح، تأكد من النت');return}worldBusy=true;
   const v=codeBox.value.trim(),priv=/^\d{4}$/.test(v);
   try{let n=null,label='';
     if(priv){n=await probe('r-'+v);label=v;if(!n)say('الروم ممتلئ (6/6)')}
@@ -683,6 +684,7 @@ async function joinWorld(){if(net||worldBusy)return;if(!room){say('الأونل�
 function overflow(){if(!myT||net.peers().filter(q=>q.presence.t<myT).length<MAX)return false;const w=world;leave();
   if(w){if(worldAuto)joinWorld();else say('الروم ممتلئ (6/6)')}else{say('الروم ممتلئ (6/6)')}return true}
 async function enter(c,joining_){if(!room){note.textContent='الأونلاين مو متاح هنا';return}
+  if(window.maint){note.textContent='🛠️ '+window.maint;return}
   if(joining)return;joining=true;note.textContent='جاري الدخول...';
   try{leave();won=false;net=await probe('r-'+c);if(!net){note.textContent='الروم ممتلئ (6/6)';joining=false;return}code=c;note.textContent='';online.style.display='none';
     $('play').click();cp=0;fromStart=true;spawn();raceStart=performance.now();say(joining_&&!count(net)?'ما في حدا بالروم، تأكد من الرمز':'رمز الروم: '+c)}
@@ -1231,7 +1233,7 @@ let readNews='';banner.onclick=()=>{banner.style.display='none';ls.setItem('read
 document.getElementById('game').append(banner);
 async function live(){try{const f=(await call(LIVE,{headers:await auth()})).fields||{},v=k=>(f[k]||{}).stringValue||'',n=k=>+((f[k]||{}).integerValue)||0;
     readNews=v('newsId');if(v('news')&&ls.getItem('readNews')!==readNews){banner.textContent='📢 '+v('news').slice(0,200)+'  ✕';banner.style.display='block'}else banner.style.display='none';
-    window.double=Date.now()<n('doubleUntil');
+    window.double=Date.now()<n('doubleUntil');applyLive(v,n);
     const id=n('giftId');if(n('gift')>0&&id>num('gotGift')&&Date.now()-id<6048e5){ls.setItem('gotGift',id);change(n('gift'));say('🎁 هدية للكل ★ '+n('gift'))}}catch(e){}}
 async function check(){if(!ses||blocked||document.hidden)return;try{await claim()}catch(e){}await live();try{const asks=await inbox();if(asks.length>pending)say('📩 جاك طلب صداقة من '+asks[asks.length-1]);pending=asks.length;fb.textContent='👥 أصحابي'+(pending?' ('+pending+')':'')}catch(e){}}
 async function showFriends(){const my=open_('friends');el('h2','👥 أصحابي');
@@ -1259,7 +1261,8 @@ const change=n=>{wallet=Math.max(0,wallet+n);put('wallet',wallet)};
 async function claim(){const j=await call(GRANTS+ses.user+'/list',{headers:await auth()});
   for(const d of j.documents||[]){const n=+(((d.fields||{}).amount||{}).integerValue)||0;
     await call(GRANTS+ses.user+'/list/'+d.name.split('/').pop(),{method:'DELETE',headers:await auth()});
-    if(((d.fields||{}).item||{}).stringValue==='color11'&&!owned.includes('color11')){owned.push('color11');put('owned',owned);say('💎 جاك اللون الماسي')}
+    const it=((d.fields||{}).item||{}).stringValue||'',m=it.match(/^([a-z]+)(\d+)$/),got=m&&items[m[1]]&&items[m[1]][1][+m[2]];
+    if(got&&!owned.includes(it)){owned.push(it);put('owned',owned);say('🎁 جاك: '+got[0])}
     if(n){change(n);say((n>0?'🎁 جاك ★ ':'➖ انخصم منك ★ ')+Math.abs(n))}}}
 function showOwner(){open_('owner');box.className='owner';
   const head=el('div','',null,box,'ohead');el('b','👑 لوحة الأونر',null,head);el('button','✕ رجوع',close,head);
@@ -1281,6 +1284,7 @@ function showOwner(){open_('owner');box.className='owner';
   act(bans,'🚫 احظر',async()=>{const x=target();if(!x)return 'اكتب يوزر المحظور';const hours=Math.max(0,+h.value||0);await call(BANS+x,await json({on:S('1'),until:I(hours?Date.now()+Math.round(hours*36e5):0)}));return hours?'انحظر '+hours+' ساعة':'انحظر حظر دائم'},'r');
   act(bans,'✅ فك الحظر',async()=>{const x=target();if(!x)return 'اكتب يوزر المحظور';await call(BANS+x,await json({on:S('0')}))},'g');
   limitCard(card('🔥 عرض محدود'),n);
+  ownerExtra(card,act,input,n);
   const codes=card('🎟️ كود جديد'),cv=input(codes,'عدد النجوم','number');n.style.userSelect=n.style.webkitUserSelect='text';
   const make=reward=>async()=>{const amount=Math.min(100000,Math.floor(+cv.value||0));if(!reward&&amount<1)return 'اكتب عدد النجوم';
     const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>abc[b%32]).join('');
@@ -1318,6 +1322,43 @@ function limitCard(c,n){const pick=el('select','',null,c);pick.style.cssText='fo
   act('✅ ابدأ العرض',async()=>{const max=Math.max(0,Math.floor(+q.value||0)),hours=Math.max(0,+h.value||0);if(!max&&!hours)return 'اكتب عدد أو مدة';await syncClock();await write(max,hours?Math.round(Date.now()+skew+hours*36e5):0)});
   act('⛔ أوقف البيع',()=>write(0,1));
   act('↩️ رجّعها عادية',async()=>{await call(LIMITS+'/'+pick.value,{method:'DELETE',headers:await auth()})})}
+// التخفيضات والأحداث والصيانة
+let sales={},events={moon:0,speed:0};
+const orig={};for(const k in items)items[k][1].forEach((x,i)=>orig[k+i]=[x,x[0],x[1]]);
+const now=()=>Date.now()+skew;
+function applySales(){for(const id in orig){const [x,name,price]=orig[id],q=sales[id];const on=q&&price>0&&now()<q[1];x[0]=on?name+' 🔥-'+q[0]+'%':name;x[1]=on?Math.max(1,Math.round(price*(100-q[0])/100)):price}}
+window.evOn=k=>now()<events[k];
+function applyLive(v,n){try{sales=JSON.parse(v('sales'))||{}}catch(e){sales={}}
+  const was=[evOn('moon'),evOn('speed')];events={moon:n('evMoon'),speed:n('evSpeed')};
+  if(!was[0]&&evOn('moon'))say('🌙 حدث: جاذبية القمر في العالم المفتوح');if(!was[1]&&evOn('speed'))say('⚡ حدث: سرعة خارقة في العالم المفتوح');
+  window.maint=ses&&ses.user===OWNER?'':v('maint').slice(0,100);if(window.maint&&net){leave();say('🛠️ '+window.maint)}applySales()}
+setInterval(applySales,1000);setInterval(()=>{if(ses&&!blocked&&!document.hidden)live()},30000);
+const css=document.createElement('style');css.textContent=`#acc.owner{background:radial-gradient(circle at top,#4c1d95,#0b1030 70%)!important;color:#fff}
+#acc.owner .own{background:linear-gradient(160deg,#1e1b4b,#312e81)!important;color:#fff;border:2px solid #ffd23f!important;border-radius:18px;padding:12px;box-shadow:0 0 18px #ffd23f66}
+#acc.owner h3{color:#ffd23f;text-shadow:0 0 10px #ffb000}#acc.owner select{font:16px Tahoma;padding:8px;border-radius:10px;width:100%}`;document.head.append(css);
+function ownerExtra(card,act,input,n){
+  const menu=(c,list)=>{const m=el('select','',null,c);for(const [val,text] of list)el('option',text,null,m).value=val;return m};
+  const all=f=>Object.entries(orig).filter(([id,o])=>!/\D0$/.test(id)&&f(o[2])).map(([id,o])=>[id,items[id.replace(/\d+$/,'')][0]+': '+o[1]]);
+  const sale=card('🔥 التخفيضات'),si=menu(sale,all(p=>p>0)),pc=input(sale,'نسبة الخصم 1-90','number'),sh=input(sale,'المدة بالساعات','number');
+  const saveSales=async o=>{for(const k in o)if(now()>=o[k][1])delete o[k];await setLive({sales:S(JSON.stringify(o))});sales=o;applySales();draw_()};
+  act(sale,'🔥 ابدأ الخصم',async()=>{const d=Math.floor(+pc.value),h=+sh.value;if(!(d>=1&&d<=90)||!(h>0))return 'اكتب النسبة والمدة';await syncClock();await saveSales({...sales,[si.value]:[d,Math.round(now()+h*36e5)]})},'y');
+  const gift=card('🎁 إهداء غرض'),gu=input(gift,'يوزر اللاعب','text'),gi=menu(gift,all(p=>p!==0));
+  act(gift,'🎁 أرسل الهدية',async()=>{const x=gu.value.trim().toLowerCase();if(!NAME.test(x))return 'اكتب يوزر اللاعب';await profile(x);await call(GRANTS+x+'/list/g'+Date.now(),await json({item:S(gi.value)}))},'b');
+  const top=card('🧹 المتصدرين'),tu=input(top,'يوزر اللاعب','text');
+  const wipe=url=>async()=>{const x=tu.value.trim().toLowerCase();if(!NAME.test(x))return 'اكتب يوزر اللاعب';await call(url+'/'+x,{method:'DELETE',headers:await auth()});return 'انحذف. إذا رجع، احظره'};
+  act(top,'⏱️ احذف وقته',wipe(SCORES),'r');act(top,'⭐ احذف نجومه',wipe(STARS),'r');
+  const run=card('📋 العروض الشغالة'),rows=el('div','',null,run);
+  function draw_(){rows.textContent='';const row=(text,stop)=>{const r=el('div',text,null,rows);act(r,'إيقاف',stop,'r')},label=id=>orig[id]?orig[id][1]:id;
+    for(const id in limits){const l=limits[id],i=limInfo(id);row(label(id)+' — '+i.text+(l.max?' (انباع '+l.sold+')':''),async()=>{await call(LIMITS+'/'+id,{method:'DELETE',headers:await auth()});await loadLimits();draw_()})}
+    for(const id in sales)if(now()<sales[id][1])row(label(id)+' — خصم '+sales[id][0]+'% باقي '+Math.ceil((sales[id][1]-now())/60000)+' دقيقة',async()=>{const o={...sales};delete o[id];await saveSales(o)});
+    if(!rows.children.length)el('div','ما في عروض',null,rows)}
+  act(run,'🔄 تحديث',async()=>{await loadLimits();await live();draw_()},'b');loadLimits().then(live).then(draw_);
+  const ev=card('🌍 أحداث العالم المفتوح');
+  const start=(field_,ms)=>async()=>{await syncClock();await setLive({[field_]:I(ms?now()+ms:0)});await live()};
+  act(ev,'🌙 جاذبية القمر ساعة',start('evMoon',36e5),'b');act(ev,'⚡ سرعة خارقة ساعة',start('evSpeed',36e5),'y');
+  act(ev,'⏹️ أوقف الأحداث',async()=>{await setLive({evMoon:I(0),evSpeed:I(0)});await live()},'r');
+  const fix=card('🛠️ الصيانة'),msg=input(fix,'رسالة الصيانة','text');
+  act(fix,'🛠️ وقّف الأونلاين',()=>setLive({maint:S(msg.value.trim()||'صيانة، نرجع قريب')}),'r');act(fix,'✅ شغّل الأونلاين',()=>setLive({maint:S('')}),'g')}
 // أكواد الاستبدال (كل كود مرة وحدة لكل اللاعبين)
 const USED=DOC.replace('/saves/','/redeemed'),CODE=DOC.replace('/saves/','/codes/');
 const hashOf=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
