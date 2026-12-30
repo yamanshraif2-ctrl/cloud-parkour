@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="38">
+<meta name="game-version" content="39">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -351,6 +351,7 @@ trail:['الأثر',[['بدون',0],['نار',30,0xff5a1f],['ثلج',30,0x9ff4ff
 pet:['المرافق',[['بدون',0],['طير',80,0xffd84d],['روبوت',120,0x9aa7c7],['شبح',160,0xffffff],['تنين',250,0x35c46a],['قطة',200,0xff9f43],['صحن فضائي',220,0x7ef9ff],['أرنوب',140,0xf4f4f4],['بطريق',180,0x2b2f6b],['نحلة',240,0xffd400]]],
  head:['الرأس',[['بدون',0],['راس مخفي',975000]]],
  leg:['الرجل',[['بدون',0],['رجل وحدة',750000]]]};
+items.hat[1].push(['قبعة 2027',202]);
 const hat=new THREE.Group();hat.position.y=1.8;hero.add(hat);let spin;const pet=new THREE.Group();hero.add(pet);
 function free(o,geo=true){o.traverse(x=>{if(geo&&x.geometry&&x.geometry!==bitGeo)x.geometry.dispose();if(x.material){if(x.material.map&&x.isSprite)x.material.map.dispose();x.material.dispose()}})}
 function dress(){if(window.limbs)limbs();body.material.color.setHex(items.color[1][wear.color][2]);free(hat);hat.clear();spin=null;
@@ -390,6 +391,7 @@ function dress(){if(window.limbs)limbs();body.material.color.setHex(items.color[
     add(new THREE.ConeGeometry(.08,.36,8),0xfff1c1,k*.27,.42,.02).rotation.set(.45,0,-k*.35);
     add(new THREE.ConeGeometry(.2,.5,3),0x178a3c,k*.56,.12,.12).rotation.z=-k*1.25});
     [[.4,0],[.34,.2],[.2,.36]].forEach(([y,z])=>add(new THREE.ConeGeometry(.08,.2,4),0xff7a1f,0,y,z).rotation.x=z*1.8)}
+  if(h===19){add(new THREE.ConeGeometry(.3,.7,16),0xffc81e,0,.3,0);add(new THREE.TorusGeometry(.3,.05,8,20),0xff3b6b,0,0,0).rotation.x=Math.PI/2;for(let i=0;i<5;i++)add(new THREE.OctahedronGeometry(.08),0xffffff,Math.cos(i*1.257)*.2,.3,Math.sin(i*1.257)*.2);add(new THREE.OctahedronGeometry(.16),0x35d6ff,0,.75,0)}
   if(h===10)add(new THREE.ConeGeometry(.1,.6,10),0xff9ee8,0,.22,-.15).rotation.x=-.35;
   if(h===4){add(dome(),0x35c46a,0,0,0);spin=add(new THREE.BoxGeometry(.9,.04,.12),0xff3b4e,0,.55,0)}
 }
@@ -632,7 +634,7 @@ function syncPeers(){const seen=new Set(),rows=[];
     if(o.last.x!==nx||o.last.y!==ny||o.last.z!==nz){const el=Math.max((ms-o.at)/1000,.08);o.vel.set(nx-o.last.x,ny-o.last.y,nz-o.last.z).divideScalar(el).clampLength(0,14);o.last.set(nx,ny,nz);o.at=ms}
     else if(ms-o.at>300)o.vel.set(0,0,0);
     o.to.copy(o.last);
-    if(o.k!==undefined&&d.k!==o.k&&EMOJI[d.m])pop(o.g,EMOJI[d.m]);o.k=num(d.k);o.mode=num(d.q);if(o.jn!==undefined&&num(d.j)!==o.jn)o.flip=1;o.jn=num(d.j);o.g.rotation.y=num(d.r);o.m.color.setHex(num(d.c)&0xffffff);
+    if(o.k!==undefined&&d.k!==o.k&&EMOJI[d.m])pop(o.g,EMOJI[d.m]);o.k=num(d.k);o.dz=num(d.dz);o.mode=num(d.q);if(o.jn!==undefined&&num(d.j)!==o.jn)o.flip=1;o.jn=num(d.j);o.g.rotation.y=num(d.r);o.m.color.setHex(num(d.c)&0xffffff);
     rows.push([n,num(d.s)|0,num(d.f)]);if(window.xIn)xIn(q.peer,o,d,n)}
   for(const [k,o] of others)if(!seen.has(k)){scene.remove(o.g);others.delete(k)}
   rows.push([(nick||'لاعب')+' (أنت)',cp+1,myFinish]);rows.sort((a,b)=>a[2]&&b[2]?a[2]-b[2]:b[2]?1:a[2]?-1:b[1]-a[1]);
@@ -645,7 +647,7 @@ function selfName(){const n=myName(),v=VERIFIED.includes(n),show=v||!!net,key=sh
   if(selfTag)selfTag.position.set(P.x,P.y+3,P.z)}
 function netTick(now){if(!net)return;
   nick=myName();
-  if(now-lastSend>100){lastSend=now;net.presence({a:VERIFIED.includes(nick)?1:0,t:myT,n:nick.slice(0,16)||'لاعب',x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),r:+hero.rotation.y.toFixed(2),c:body.material.color.getHex(),w:[wear.hat,wear.pet,wear.head,wear.leg],q:window.xCar&&xCar().on?1:riding?2:0,j:window.jn||0,s:cp+1,f:+myFinish.toFixed(1),it:world?myIt:0,m:emo,k:emoN,...(window.xOut?xOut():{})}).catch(()=>{});if(!overflow())syncPeers()}
+  if(now-lastSend>100){lastSend=now;net.presence({a:VERIFIED.includes(nick)?1:0,t:myT,n:nick.slice(0,16)||'لاعب',x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),r:+hero.rotation.y.toFixed(2),c:body.material.color.getHex(),w:[wear.hat,wear.pet,wear.head,wear.leg],q:window.xCar&&xCar().on?1:riding?2:0,j:window.jn||0,dz:window.dance||0,s:cp+1,f:+myFinish.toFixed(1),it:world?myIt:0,m:emo,k:emoN,...(window.xOut?xOut():{})}).catch(()=>{});if(!overflow())syncPeers()}
   for(const o of others.values()){if(!o.last)continue;const goalPos=o.to.clone().addScaledVector(o.vel,Math.min((now-o.at)/1000,.25));
     if(o.g.position.distanceTo(goalPos)>8)o.g.position.copy(goalPos);else o.g.position.lerp(goalPos,.22);
     if(o.body){const moved=Math.hypot(o.g.position.x-(o.px??o.g.position.x),o.g.position.z-(o.pz??o.g.position.z));o.px=o.g.position.x;o.pz=o.g.position.z;
@@ -1083,7 +1085,7 @@ const tick0=worldTick;worldTick=()=>{tick0();const on=world&&playing;bar.style.d
 
 </script><script>
 (()=>{const KEY='AIzaSyBHCIeSBtE_bT82Ttd3HTL3uQZ5AsKHYTM',DOC='https://firestore.googleapis.com/v1/projects/cloudjump-e28bd/databases/(default)/documents/saves/';
-const KEYS=['cp','wallet','owned','wear','gift','best30','nick','ach','friends','sent','top','gotGift','gems','xm','coinsGot'],ls=localStorage;
+const KEYS=['cp','wallet','owned','wear','gift','best30','nick','ach','friends','sent','top','gotGift','gems','xm','coinsGot','chal'],ls=localStorage;
 let ses=null,idToken='',expires=0,busy=false,failed='';
 try{ses=JSON.parse(ls.getItem('ses'))}catch(e){}
 const snap=()=>JSON.stringify(Object.fromEntries(KEYS.filter(k=>ls.getItem(k)!==null).map(k=>[k,ls.getItem(k)])));
@@ -1298,14 +1300,14 @@ let limits={},skew=0,buying=false;try{limits=JSON.parse(ls.getItem('limits'))||{
 const int=(f,k)=>+((f[k]||{}).integerValue)||0;
 async function loadLimits(){try{const j=await call(LIMITS+'?pageSize=200'),o={};for(const d of j.documents||[]){const f=d.fields||{};o[d.name.split('/').pop()]={max:int(f,'max'),sold:int(f,'sold'),until:int(f,'until')}}limits=o;ls.setItem('limits',JSON.stringify(o))}catch(e){}}
 async function syncClock(){const r=await call(PRO+ses.user+'?updateMask.fieldPaths=uid&updateMask.fieldPaths=seen',await json({uid:S(ses.uid),seen:I(Date.now())}));skew=Date.parse(r.updateTime)-Date.now()}
-window.limInfo=id=>{const l=limits[id];if(!l)return null;const t=l.until?Math.ceil((l.until-Date.now()-skew)/1000):0,left=l.max-l.sold;
+window.limInfo=id=>{const l=limits[id];if(id==='hat19'&&Date.now()>=+new Date(2027,0,8))return{over:true,text:'غير متاحة للبيع'};if(!l)return null;const t=l.until?Math.ceil((l.until-Date.now()-skew)/1000):0,left=l.max-l.sold;
   if((l.until&&t<=0)||(l.max&&left<=0))return{over:true,text:'غير متاحة للبيع'};const a=[];
   if(l.max)a.push('متبقي '+left);if(l.until)a.push('⏳ '+(t>=86400?Math.floor(t/86400)+' يوم ':'')+[Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':'));
   return{over:false,text:a.join(' · ')}};
 window.limBuy=async(id,price)=>{if(buying)return false;if(!ses||blocked){say('سجل دخول عشان تشتري العرض');return false}buying=true;
   try{await syncClock();await loadLimits();const l=limits[id];if(!l)return true;
     if(l.max){try{await call(LIMITS+'/'+id+'/buyers/'+ses.uid,{headers:await auth()});return 'free'}catch(e){if(e.status!==404)throw e}}
-    if(limInfo(id).over||wallet<price){say('ما تقدر تشتريها');return false}
+    if((limInfo(id)||{}).over||wallet<price){say('ما تقدر تشتريها');return false}
     if(l.max)await call(LIMITS.replace('/limits',':commit'),{method:'POST',headers:{...await auth(),'Content-Type':'application/json'},body:JSON.stringify({writes:[
       {update:{name:FULL+'/'+id+'/buyers/'+ses.uid,fields:{at:I(Date.now())}},currentDocument:{exists:false}},
       {transform:{document:FULL+'/'+id,fieldTransforms:[{fieldPath:'sold',increment:I(1)}]}}]})});
@@ -1416,5 +1418,54 @@ setInterval(()=>sync(false),2000);
 window.addEventListener('pagehide',()=>sync(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sync(true)});})();
 
+</script><script>
+(()=>{
+const mk=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text||'';parent.append(e);return e};
+const pay=n=>{wallet+=n;put('wallet',wallet)};
+const give=id=>{owned.push(id);put('owned',owned)};
+const panel=title=>{if(shop.style.display!=='block'){paused=playing;playing=false}shop.textContent='';shop.style.display='block';mk('h2',title,shop);mk('p','رصيدك ★ '+wallet,shop)};
+const back=()=>btn('رجوع',()=>{shop.style.display='none';playing=paused},shop);
+// رأس السنة
+const party=()=>Date.now()<+new Date(2027,0,8);
+setInterval(()=>{if(!party()||document.hidden||bits.length>150)return;
+  const c=new THREE.Color().setHSL(Math.random(),1,.6),x=P.x+Math.random()*30-15,y=P.y+7+Math.random()*7,z=P.z-18-Math.random()*14;
+  for(let i=0;i<34;i++){const m=new THREE.Mesh(bitGeo,new THREE.MeshBasicMaterial({color:c,fog:false}));m.position.set(x,y,z);scene.add(m);bits.push({m,v:new THREE.Vector3(Math.random()*12-6,Math.random()*12-4,Math.random()*12-6),life:1.1})}},900);
+setTimeout(()=>{if(party()&&!owned.includes('ny2027')){give('ny2027');pay(202);say('🎆 سنة سعيدة! هديتك ★ 202')}},6000);
+// صندوق الحظ
+const pool=()=>['color','hat','trail','pet'].flatMap(k=>items[k][1].map((x,i)=>({id:k+i,name:x[0],price:x[1]}))).filter(o=>o.price>0&&o.price<=250&&o.id!=='hat19'&&!owned.includes(o.id)&&!(window.limInfo&&limInfo(o.id)));
+function box_(won_){panel('🎁 صندوق الحظ');if(won_)mk('h2','🎉 طلع لك: '+won_,shop);const list=pool();
+  mk('p',list.length?'غرض عشوائي ما عندك، من '+list.length+' غرض':'عندك كل أغراض الصندوق',shop);
+  const b=btn('افتح ★ 90',()=>{const l=pool();if(wallet<90||!l.length)return;const w=l[Math.floor(Math.random()*l.length)];pay(-90);give(w.id);beep(880,.3);box_(w.name)},shop);b.disabled=wallet<90||!list.length;back()}
+// الرقصات
+const DANCE=[['🕺 الدوران',50],['🙌 التشجيع',50],['🤸 الشقلبة',80]];
+window.dance=0;
+const pose=(n,t,body,arms)=>{if(n===1)body.rotation.y=t*7;if(n===2){body.position.y+=Math.abs(Math.sin(t*8))*.4;arms.forEach((a,i)=>a.rotation.set(0,0,(i?1:-1)*(2.4+Math.sin(t*12)*.5)))}if(n===3)body.rotation.x=-t*6};
+function dances(){panel('💃 الرقصات');DANCE.forEach(([name,price],i)=>{const has=owned.includes('dance'+i);const b=btn(has?name:name+' ★ '+price,()=>{if(!has){if(wallet<price)return;pay(-price);give('dance'+i);return dances()}window.dance=i+1;shop.style.display='none';playing=paused},shop);b.style.display='block';b.style.margin='8px auto';b.disabled=!has&&wallet<price});back()}
+const anim0=anim;let wasY=0;
+anim=dt=>{const w=walk;anim0(dt);const n=window.dance;
+  if(n&&playing&&(w!==wasY||!ground)){window.dance=0;pivot.rotation.y=0}
+  else if(n)pose(n,clk,pivot,arms);else if(!riding&&pivot.rotation.y)pivot.rotation.y=0;wasY=w};
+const tick1=netTick;netTick=now=>{tick1(now);if(net)for(const o of others.values())if(o.body){if(o.dz)pose(o.dz,now/1000,o.body,o.arms);else o.body.rotation.y=0}};
+// سباق الشبح
+let best=null,rec=[];try{best=JSON.parse(localStorage.getItem('ghost'))}catch(e){}
+const ghost=new THREE.Group();scene.add(ghost);ghost.visible=false;
+[[new THREE.CylinderGeometry(.32,.42,.75,12),.75],[new THREE.SphereGeometry(.42,14,10),1.45]].forEach(([g,y])=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x9ff4ff,transparent:true,opacity:.35,depthWrite:false}));m.position.y=y;ghost.add(m)});
+let lastClock=0;
+setInterval(()=>{const run=solo&&!world&&!net;
+  if(run&&playing){if(clock<lastClock)rec=[];lastClock=clock;rec[Math.floor(clock*5)]=[+P.x.toFixed(1),+P.y.toFixed(1),+P.z.toFixed(1)]}
+  const q=run&&playing&&best&&best.p[Math.floor(clock*5)];ghost.visible=!!q;if(q)ghost.position.set(...q);
+  if(won&&rec.length){const full=rec.length>50&&!rec.includes(undefined);if(full&&(!best||lastClock<best.t)){best={t:lastClock,p:rec};try{localStorage.setItem('ghost',JSON.stringify(best));say('👻 شبح جديد!')}catch(e){}}rec=[];lastClock=0}},100);
+// تحدي اليوم
+let last=null,streak=0;
+const done=()=>window.srvDay&&get('chal','')>=window.srvDay;
+setInterval(()=>{if(!playing||world){last=null;return}
+  if(!last||falls!==last.f||cp<last.c){streak=0;last={c:cp,f:falls};return}
+  if(cp>last.c){streak++;last.c=cp;if(streak>=3&&window.srvDay&&!done()){put('chal',window.srvDay);pay(50);say('🔥 خلصت تحدي اليوم ★ 50')}}},300);
+// الأزرار
+btn('🎁 صندوق الحظ',()=>box_(),$('tiles'));
+btn('💃 الرقصات',dances,$('tiles'));
+btn('🔥 تحدي اليوم',()=>{panel('🔥 تحدي اليوم');mk('p','عدّ 3 نقاط حفظ ورا بعض بدون ما تطيح، والجائزة ★ 50',shop);mk('p',done()?'✅ خلصته اليوم':window.srvDay?'⬜ لسه':'سجل دخول وشغّل النت عشان ينحسب',shop);back()},$('tiles'));
+const d=btn('💃',dances,$('game'));d.style.cssText+=';position:absolute;top:152px;right:10px;margin:0';$('game').insertBefore(d,$('start'));
+})();
 </script></body>
 </html>
