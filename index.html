@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="41">
+<meta name="game-version" content="42">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -1377,13 +1377,32 @@ function applyMore(v,n){chatLock=v('chatLock')==='1';rainEnd=n('rainUntil');if(r
   const list=v('prizes').split(',').map(Number),ok=list.length===7&&list.every(x=>x>0&&x<=100000);basePrizes.forEach((x,i)=>prizes[i]=ok?Math.floor(list[i]):x)}
 const cdBox=document.createElement('div');cdBox.style.cssText='position:absolute;z-index:7;visibility:visible;display:none;bottom:40%;right:10px;background:#1e1b4bdd;color:#ffd23f;border-radius:12px;padding:6px 10px;pointer-events:none';document.getElementById('game').append(cdBox);
 setInterval(()=>{const t=Math.ceil((cdEnd-now())/1000);cdBox.style.display=t>0?'block':'none';if(t>0)cdBox.textContent='⏳ '+cdText+' '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')},500);
-const rain=[],starGeo=new THREE.OctahedronGeometry(.45),starMat=new THREE.MeshBasicMaterial({color:0xffd400});
 const flakes=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:900},()=>Math.random()*30),3)),new THREE.PointsMaterial({color:0xffffff,size:.18}));scene.add(flakes);
-setInterval(()=>{flakes.visible=world&&theme==='snow';if(flakes.visible)flakes.position.set(P.x-15,P.y+25-(Date.now()/250)%25,P.z-15);
-  if(world&&playing&&now()<rainEnd&&rainLeft>0&&rain.length<12&&Math.random()<.12){const m=new THREE.Mesh(starGeo,starMat);m.position.set(P.x+Math.random()*24-12,P.y+14,P.z+Math.random()*24-12);scene.add(m);rain.push({m,life:300})}
-  for(let i=rain.length-1;i>=0;i--){const r=rain[i],q=r.m.position;if(q.y>1)q.y-=.15;r.m.rotation.y+=.1;
-    const got=world&&playing&&Math.hypot(P.x-q.x,P.y+1-q.y,P.z-q.z)<1.6;if(got&&rainLeft>0){rainLeft--;change(1);beep(990,.08)}
-    if(got||--r.life<0||!world){scene.remove(r.m);rain.splice(i,1)}}},33);
+// مطر النجوم الأسطوري
+const rain=[],sparks=[],COL=[0xffd400,0xff5fd2,0x5ff0ff,0xffffff];
+const sm=COL.map(c=>new THREE.SpriteMaterial({map:glow,color:c,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+const bodyMat=COL.map(c=>new THREE.MeshBasicMaterial({color:c,fog:false}));
+const sh=new THREE.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.28:.65;sh[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+const starGeo=new THREE.ExtrudeGeometry(sh,{depth:.18,bevelEnabled:false});starGeo.center();
+function spark(q,k,size,life,vx=0,vy=0,vz=0){if(sparks.length>220)return;const m=new THREE.Sprite(sm[k]);m.position.copy(q);scene.add(m);sparks.push({m,size,life,max:life,vx,vy,vz})}
+const sign_=document.createElement('div');sign_.style.cssText='position:absolute;z-index:7;visibility:visible;display:none;top:96px;left:50%;transform:translateX(-50%);white-space:nowrap;background:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b);color:#fff;border:2px solid #fff;border-radius:20px;padding:6px 16px;font-size:20px;box-shadow:0 0 22px #ffd23f;pointer-events:none';document.getElementById('game').append(sign_);
+let wasOn=false,fr=0;
+setInterval(()=>{fr++;flakes.visible=world&&theme==='snow';if(flakes.visible)flakes.position.set(P.x-15,P.y+25-(Date.now()/250)%25,P.z-15);
+  const on=world&&playing&&now()<rainEnd;
+  if(on&&!wasOn){say('🌠 بدأ مطر النجوم!');[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.3),i*110))}wasOn=on;
+  window.skyC=on?0x1b0b4d:{night:0x0b1030,sunset:0xff8a65,snow:0xcfe8ff}[theme]||0;
+  sign_.style.display=on?'block':'none';if(on){const t=Math.ceil((rainEnd-now())/1000);sign_.textContent='🌠 مطر النجوم ★ '+(50-rainLeft)+'/50 · '+t+'ث';sign_.style.transform='translateX(-50%) scale('+(1+Math.sin(fr/5)*.05)+')'}
+  if(on&&rainLeft>0&&rain.length<16&&Math.random()<.35){const f=3+Math.random()*13,w=Math.random()*12-6;const k=Math.floor(Math.random()*4),m=new THREE.Mesh(starGeo,bodyMat[k]),halo=new THREE.Sprite(sm[k]);halo.scale.setScalar(2.2);m.add(halo);m.position.set(P.x-Math.sin(yaw)*f+Math.cos(yaw)*w,P.y+6+Math.random()*6,P.z-Math.cos(yaw)*f-Math.sin(yaw)*w);scene.add(m);rain.push({m,k,life:300,floor:Math.max(1,P.y+1)})}
+  if(on&&fr%3===0){const d=document.createElement('div'),z=14+Math.random()*24;d.textContent='★';d.style.cssText=`position:absolute;z-index:6;visibility:visible;pointer-events:none;top:-40px;left:${Math.random()*110}%;font-size:${z}px;color:${['#ffd400','#ff5fd2','#5ff0ff','#fff'][fr%4]};text-shadow:0 0 12px currentColor,8px -12px 10px currentColor,16px -24px 16px currentColor`;const g=document.getElementById('game');g.append(d);d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(-160px,${g.clientHeight*.8}px) rotate(360deg)`,opacity:0}],{duration:1100+Math.random()*900,easing:'ease-in'}).onfinish=()=>d.remove()}
+  // شهب بالسما
+  if(on&&fr%14===0){const q=new THREE.Vector3(P.x+Math.random()*60-30,P.y+16+Math.random()*10,P.z-35);for(let i=0;i<10;i++)spark(q.clone().add(new THREE.Vector3(i*.7,i*.35,0)),Math.floor(fr/14)%4,2.2-i*.18,22,-.7,-.35)}
+  for(let i=rain.length-1;i>=0;i--){const r=rain[i],q=r.m.position;
+    if(q.y>r.floor){q.y-=.13;if(fr%2===0)spark(q,r.k,1.3,14,0,.04);if(q.y<=r.floor)for(let j=0;j<8;j++)spark(q,r.k,.9,16,Math.cos(j*.785)*.16,.02,Math.sin(j*.785)*.16)}
+    r.m.rotation.y+=.12;r.m.scale.setScalar(1+Math.sin(fr/4+i)*.12);
+    const got=world&&playing&&Math.hypot(P.x-q.x,P.y+1-q.y,P.z-q.z)<1.7;
+    if(got&&rainLeft>0){rainLeft--;change(1);beep(700+(50-rainLeft)*18,.12);for(let j=0;j<22;j++)spark(q,j%4,1.2,24,Math.random()*.4-.2,Math.random()*.35,Math.random()*.4-.2)}
+    if(got||--r.life<0||!world){scene.remove(r.m);rain.splice(i,1)}}
+  for(let i=sparks.length-1;i>=0;i--){const k=sparks[i];k.m.position.x+=k.vx;k.m.position.y+=k.vy;k.m.position.z+=k.vz;k.m.scale.setScalar(Math.max(.01,k.size*k.life/k.max));if(--k.life<=0){scene.remove(k.m);sparks.splice(i,1)}}},33);
 function ownerMore(card,act,input){
   const who=i=>{const x=i.value.trim().toLowerCase();return NAME.test(x)&&x!==OWNER?x:null},need='اكتب يوزر اللاعب';
   const grant=async(x,body)=>{await profile(x);await call(GRANTS+x+'/list/g'+Date.now(),await json(body))};
