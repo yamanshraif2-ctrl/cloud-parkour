@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="40">
+<meta name="game-version" content="41">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -930,7 +930,7 @@ function loop(now){
   hero.position.set(P.x,P.y,P.z);
   let floor=-99;for(const p of plats)if(over(p)&&p.top<=P.y+.05&&p.top>floor)floor=p.top;
   shadow.visible=floor>-99;shadow.position.set(P.x,floor+.02,P.z);
-  scene.background.lerp(new THREE.Color(cp>=22?0x0b1030:skies[cp%8]),.03);scene.fog.color.copy(scene.background);const dk=P.on&&P.on.dark;scene.fog.near=dk?7:35;scene.fog.far=dk?17:110;if(dk)scene.background.setHex(0x05060f);
+  scene.background.lerp(new THREE.Color(world&&window.skyC?window.skyC:cp>=22?0x0b1030:skies[cp%8]),.03);scene.fog.color.copy(scene.background);const dk=P.on&&P.on.dark;scene.fog.near=dk?7:35;scene.fog.far=dk?17:110;if(dk)scene.background.setHex(0x05060f);
   const fd=Math.min((now-(loop.prev||now))/1000,.05);loop.prev=now;
   for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.life-=fd;b.v.y-=12*fd;b.m.position.addScaledVector(b.v,fd);b.m.scale.setScalar(Math.max(Math.min(b.life/.7,1),.01));if(b.life<=0){scene.remove(b.m);b.m.material.dispose();bits.splice(i,1)}}
   squash*=.86;hero.scale.set(1-squash*.6,1+squash,1-squash*.6);
@@ -1043,7 +1043,7 @@ function line(n,t,peer,v){n=filter(n);t=filter(t);const d=el('div',log,'','paddi
  if(n){const h=[...n].reduce((a,c)=>a+c.charCodeAt(0),0)*47%360;const b=el('b',d,'['+n,'color:hsl('+h+',90%,70%)');if(v)badge(b);b.append(']: ')}el('span',d,t);
  if(peer)d.onclick=()=>{muted.add(peer);d.textContent='🔇 انكتم '+n};while(log.children.length>40)log.firstChild.remove();log.scrollTop=1e6;if(!open&&peer)tog.textContent='🔴'}
 line('','اكتب رسالتك وكلم اللي في العالم');
-async function send(t){t=t.trim().slice(0,50);if(!t||performance.now()-last<1200)return;
+async function send(t){const no=window.chatBlock&&chatBlock();if(no){line('',no);return}t=t.trim().slice(0,50);if(!t||performance.now()-last<1200)return;
  if(!net){if(joinW)return;joinW=true;line('','جاري الاتصال...');await joinWorld();joinW=false;
   if(!net){line('','ما قدرنا نتصل، تأكد من النت');return}}
  last=performance.now();ct=t;ci=Date.now()%1e9;line(nick||'لاعب',t,null,VERIFIED.includes(nick));pop(hero,t.slice(0,16));prog('chat');inp.value=''}
@@ -1084,7 +1084,7 @@ const tick0=worldTick;worldTick=()=>{tick0();const on=world&&playing;bar.style.d
 
 </script><script>
 (()=>{const KEY='AIzaSyBHCIeSBtE_bT82Ttd3HTL3uQZ5AsKHYTM',DOC='https://firestore.googleapis.com/v1/projects/cloudjump-e28bd/databases/(default)/documents/saves/';
-const KEYS=['cp','wallet','owned','wear','gift','best30','nick','ach','friends','sent','top','gotGift','gems','xm','coinsGot'],ls=localStorage;
+const KEYS=['cp','wallet','owned','wear','gift','best30','nick','ach','friends','sent','top','gotGift','gems','xm','coinsGot','chatmute'],ls=localStorage;
 let ses=null,idToken='',expires=0,busy=false,failed='';
 try{ses=JSON.parse(ls.getItem('ses'))}catch(e){}
 const snap=()=>JSON.stringify(Object.fromEntries(KEYS.filter(k=>ls.getItem(k)!==null).map(k=>[k,ls.getItem(k)])));
@@ -1234,7 +1234,7 @@ let readNews='';banner.onclick=()=>{banner.style.display='none';ls.setItem('read
 document.getElementById('game').append(banner);
 async function live(){try{const f=(await call(LIVE,{headers:await auth()})).fields||{},v=k=>(f[k]||{}).stringValue||'',n=k=>+((f[k]||{}).integerValue)||0;
     readNews=v('newsId');if(v('news')&&ls.getItem('readNews')!==readNews){banner.textContent='📢 '+v('news').slice(0,200)+'  ✕';banner.style.display='block'}else banner.style.display='none';
-    window.double=Date.now()<n('doubleUntil');applyLive(v,n);
+    window.double=Date.now()<n('doubleUntil');applyLive(v,n);applyMore(v,n);
     const id=n('giftId');if(n('gift')>0&&id>num('gotGift')&&Date.now()-id<6048e5){ls.setItem('gotGift',id);change(n('gift'));say('🎁 هدية للكل ★ '+n('gift'))}}catch(e){}}
 async function check(){if(!ses||blocked||document.hidden)return;try{await claim()}catch(e){}await live();try{const asks=await inbox();if(asks.length>pending)say('📩 جاك طلب صداقة من '+asks[asks.length-1]);pending=asks.length;fb.textContent='👥 أصحابي'+(pending?' ('+pending+')':'')}catch(e){}}
 async function showFriends(){const my=open_('friends');el('h2','👥 أصحابي');
@@ -1264,6 +1264,7 @@ async function claim(){const j=await call(GRANTS+ses.user+'/list',{headers:await
     await call(GRANTS+ses.user+'/list/'+d.name.split('/').pop(),{method:'DELETE',headers:await auth()});
     const it=((d.fields||{}).item||{}).stringValue||'',m=it.match(/^([a-z]+)(\d+)$/),got=m&&items[m[1]]&&items[m[1]][1][+m[2]];
     if(got&&!owned.includes(it)){owned.push(it);put('owned',owned);say('🎁 جاك: '+got[0])}
+    await special(d.fields||{});
     if(n){change(n);say((n>0?'🎁 جاك ★ ':'➖ انخصم منك ★ ')+Math.abs(n))}}}
 function showOwner(){open_('owner');box.className='owner';
   const head=el('div','',null,box,'ohead');el('b','👑 لوحة الأونر',null,head);el('button','✕ رجوع',close,head);
@@ -1286,6 +1287,7 @@ function showOwner(){open_('owner');box.className='owner';
   act(bans,'✅ فك الحظر',async()=>{const x=target();if(!x)return 'اكتب يوزر المحظور';await call(BANS+x,await json({on:S('0')}))},'g');
   limitCard(card('🔥 عرض محدود'),n);
   ownerExtra(card,act,input,n);
+  ownerMore(card,act,input);
   const codes=card('🎟️ كود جديد'),cv=input(codes,'عدد النجوم','number');n.style.userSelect=n.style.webkitUserSelect='text';
   const make=reward=>async()=>{const amount=Math.min(100000,Math.floor(+cv.value||0));if(!reward&&amount<1)return 'اكتب عدد النجوم';
     const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>abc[b%32]).join('');
@@ -1360,6 +1362,53 @@ function ownerExtra(card,act,input,n){
   act(ev,'⏹️ أوقف الأحداث',async()=>{await setLive({evMoon:I(0),evSpeed:I(0)});await live()},'r');
   const fix=card('🛠️ الصيانة'),msg=input(fix,'رسالة الصيانة','text');
   act(fix,'🛠️ وقّف الأونلاين',()=>setLive({maint:S(msg.value.trim()||'صيانة، نرجع قريب')}),'r');act(fix,'✅ شغّل الأونلاين',()=>setLive({maint:S('')}),'g')}
+// رسائل وأوامر الأونر
+function popup(text){const d=document.createElement('div');d.style.cssText='position:absolute;z-index:50;visibility:visible;top:30%;left:8%;right:8%;background:#1e1b4b;color:#fff;border:3px solid #ffd23f;border-radius:18px;padding:18px;text-align:center;font-size:20px';d.textContent=text+'  ✕';d.onclick=()=>d.remove();document.getElementById('game').append(d)}
+async function special(f){const v=k=>(f[k]||{}).stringValue||'';
+  if(v('msg'))popup('✉️ رسالة من الأونر: '+v('msg'));
+  if(f.mute){ls.setItem('chatmute',(f.mute.integerValue)||0)}
+  if(v('revoke')){const id=v('revoke'),i=owned.indexOf(id),m=id.match(/^([a-z]+)(\d+)$/);if(i>=0){owned.splice(i,1);put('owned',owned)}if(m&&wear[m[1]]===+m[2]){wear[m[1]]=0;put('wear',wear);dress()}say('🗑️ انسحب منك غرض')}
+  if(f.reset){playing=false;solo=false;wallet=0;put('wallet',0);put('cp',0);put('run',null);put('coinsGot',[]);ls.setItem('top','0');ls.removeItem('best30');try{await push()}catch(e){}location.reload()}}
+let chatLock=false,rainEnd=0,rainLeft=0,rainId=0,cdEnd=0,cdText='',theme='';
+window.chatBlock=()=>chatLock&&!(ses&&ses.user===OWNER)?'🔒 الشات مقفل':now()<+(ls.getItem('chatmute')||0)?'🔇 أنت مكتوم من الشات':'';
+const basePrizes=[...prizes];
+function applyMore(v,n){chatLock=v('chatLock')==='1';rainEnd=n('rainUntil');if(rainEnd!==rainId){rainId=rainEnd;rainLeft=50}
+  cdEnd=n('cdEnd');cdText=v('cdText').slice(0,60);theme=v('theme');window.skyC={night:0x0b1030,sunset:0xff8a65,snow:0xcfe8ff}[theme]||0;
+  const list=v('prizes').split(',').map(Number),ok=list.length===7&&list.every(x=>x>0&&x<=100000);basePrizes.forEach((x,i)=>prizes[i]=ok?Math.floor(list[i]):x)}
+const cdBox=document.createElement('div');cdBox.style.cssText='position:absolute;z-index:7;visibility:visible;display:none;bottom:40%;right:10px;background:#1e1b4bdd;color:#ffd23f;border-radius:12px;padding:6px 10px;pointer-events:none';document.getElementById('game').append(cdBox);
+setInterval(()=>{const t=Math.ceil((cdEnd-now())/1000);cdBox.style.display=t>0?'block':'none';if(t>0)cdBox.textContent='⏳ '+cdText+' '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')},500);
+const rain=[],starGeo=new THREE.OctahedronGeometry(.45),starMat=new THREE.MeshBasicMaterial({color:0xffd400});
+const flakes=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:900},()=>Math.random()*30),3)),new THREE.PointsMaterial({color:0xffffff,size:.18}));scene.add(flakes);
+setInterval(()=>{flakes.visible=world&&theme==='snow';if(flakes.visible)flakes.position.set(P.x-15,P.y+25-(Date.now()/250)%25,P.z-15);
+  if(world&&playing&&now()<rainEnd&&rainLeft>0&&rain.length<12&&Math.random()<.12){const m=new THREE.Mesh(starGeo,starMat);m.position.set(P.x+Math.random()*24-12,P.y+14,P.z+Math.random()*24-12);scene.add(m);rain.push({m,life:300})}
+  for(let i=rain.length-1;i>=0;i--){const r=rain[i],q=r.m.position;if(q.y>1)q.y-=.15;r.m.rotation.y+=.1;
+    const got=world&&playing&&Math.hypot(P.x-q.x,P.y+1-q.y,P.z-q.z)<1.6;if(got&&rainLeft>0){rainLeft--;change(1);beep(990,.08)}
+    if(got||--r.life<0||!world){scene.remove(r.m);rain.splice(i,1)}}},33);
+function ownerMore(card,act,input){
+  const who=i=>{const x=i.value.trim().toLowerCase();return NAME.test(x)&&x!==OWNER?x:null},need='اكتب يوزر اللاعب';
+  const grant=async(x,body)=>{await profile(x);await call(GRANTS+x+'/list/g'+Date.now(),await json(body))};
+  const pl=card('🎯 أوامر على لاعب'),u=input(pl,'يوزر اللاعب','text'),msg=input(pl,'نص الرسالة','text'),mins=input(pl,'دقائق الكتم (0 = فك)','number');msg.maxLength=150;
+  const item=el('select','',null,pl);for(const id in orig)if(!/\D0$/.test(id))el('option',items[id.replace(/\d+$/,'')][0]+': '+orig[id][1],null,item).value=id;
+  const cmd=(text,make,cls)=>act(pl,text,async()=>{const x=who(u);if(!x)return need;const body=await make();if(typeof body==='string')return body;await grant(x,body)},cls);
+  cmd('✉️ أرسل رسالة',()=>msg.value.trim()?{msg:S(msg.value.trim())}:'اكتب الرسالة','b');
+  cmd('🔇 اكتم / فك',async()=>{await syncClock();const m=Math.max(0,+mins.value||0);return{mute:I(m?Math.round(now()+m*6e4):0)}},'y');
+  cmd('🗑️ اسحب الغرض',()=>({revoke:S(item.value)}),'r');
+  let sure='';cmd('🔄 صفّر اللاعب',()=>{if(sure!==u.value){sure=u.value;return 'اضغط مرة ثانية للتأكيد'}sure='';return{reset:I(1)}},'r');
+  const bl=card('📜 المحظورين'),rows=el('div','',null,bl);
+  const list=async()=>{const j=await call(BANS.slice(0,-1)+'?pageSize=100',{headers:await auth()});rows.textContent='';
+    for(const d of j.documents||[]){const f=d.fields||{},name=d.name.split('/').pop(),until=+((f.until||{}).integerValue)||0;if((f.on||{}).stringValue!=='1'||(until&&until<Date.now()))continue;
+      const r=el('div',name+(until?'':' (دائم)'),null,rows);act(r,'فك الحظر',async()=>{await call(BANS+name,await json({on:S('0')}));await list()},'g')}
+    if(!rows.children.length)el('div','ما في محظورين',null,rows)};
+  act(bl,'🔄 اعرض',list,'b');
+  const all=card('🌟 تحكم بالعالم'),set=async body=>{await syncClock();await setLive(body());await live()};
+  const go=(c,text,body,cls)=>act(c,text,()=>set(body),cls);
+  go(all,'🌧️ مطر نجوم دقيقتين',()=>({rainUntil:I(now()+12e4)}),'y');
+  for(const [t,v] of [['🌙 ليل','night'],['🌅 غروب','sunset'],['❄️ ثلج','snow'],['☀️ الأجواء العادية','']])go(all,t,()=>({theme:S(v)}),'b');
+  go(all,'🔒 اقفل الشات',()=>({chatLock:S('1')}),'r');go(all,'🔓 افتح الشات',()=>({chatLock:S('')}),'g');
+  const cd=card('⏳ عد تنازلي'),ct=input(cd,'العنوان','text'),cm=input(cd,'الدقائق','number');
+  go(cd,'⏳ ابدأ',()=>({cdText:S(ct.value.trim()),cdEnd:I(now()+Math.max(0,+cm.value||0)*6e4)}),'y');go(cd,'⏹️ أوقف',()=>({cdEnd:I(0)}),'r');
+  const gf=card('🎁 جوائز الهدية اليومية'),pz=input(gf,'7 أرقام بينها فاصلة','text');pz.maxLength=60;pz.value=prizes.join(',');
+  go(gf,'💾 احفظ',()=>({prizes:S(pz.value.replace(/،/g,',').replace(/\s/g,''))}),'g')}
 // أكواد الاستبدال (كل كود مرة وحدة لكل اللاعبين)
 const USED=DOC.replace('/saves/','/redeemed'),CODE=DOC.replace('/saves/','/codes/');
 const hashOf=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
