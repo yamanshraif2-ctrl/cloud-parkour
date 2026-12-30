@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="36">
+<meta name="game-version" content="37">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -465,12 +465,16 @@ function draw(){const old=shop.querySelector('.cards'),y=old?old.scrollTop:0;sho
     const c=el('button','item'+(on?' on':'')+(pick===i?' pick':'')+(!has&&(price<0||wallet<price)?' poor':''),'',grid);c.style.setProperty('--r',rc);c.style.animationDelay=Math.min(shown++*30,450)+'ms';
     const im=new Image();im.src=thumb(key,i);im.alt='';c.append(im);el('span','name',name,c);
     el('span','tag'+(has?' have':''),on?'✓ لابسه':has?'عندك':price===-2?'🎟️ بكود':price<0?'🎁 يوم 7':'★ '+price,c);
+    {const L=!has&&price>0&&window.limInfo&&limInfo(key+i);if(L){const g=c.querySelector('.tag');g.dataset.lim=key+i;g.textContent='★ '+price+' · '+L.text}}
     c.onclick=()=>{if(has){wear[key]=i;put('wear',wear);dress();pick=null;joy=.5;beep(700,.08)}else{pick=i;beep(520,.06)}draw()}});
   grid.scrollTop=y;
   const sel=pick??wear[key],s=info(sel),[rn,rc]=rare(s.price),label=el('div','label',s.name+' · '+rn,side);label.style.color=rc;
   const short=s.price-wallet,buy=el('button','buy',s.on?'✓ لابسه':s.has?'البس':s.price===-2?'🎟️ يفتح بكود':s.price<0?'🎁 هدية يوم 7':short>0?'ناقصك ★ '+short:'اشتري ★ '+s.price,side);
   buy.disabled=s.on||(!s.has&&(s.price<0||short>0));
-  buy.onclick=()=>{if(!s.has){wallet-=s.price;owned.push(key+sel);put('wallet',wallet);put('owned',owned);confetti(root);[523,659,784,1047].forEach((f,n)=>setTimeout(()=>beep(f,.18),n*90))}
+  const Lm=()=>!s.has&&s.price>0&&window.limInfo?limInfo(key+sel):null;
+  {const L=Lm();if(L){buy.dataset.buy=key+sel;buy.dataset.base=buy.textContent;buy.textContent=L.over?L.text:buy.textContent+' · '+L.text;if(L.over)buy.disabled=true}}
+  buy.onclick=async()=>{let free=false;if(Lm()){buy.disabled=true;const r=await limBuy(key+sel,s.price);if(!r||owned.includes(key+sel))return draw();free=r==='free'}
+    if(!s.has){if(!free)wallet=Math.max(0,wallet-s.price);owned.push(key+sel);put('wallet',wallet);put('owned',owned);confetti(root);[523,659,784,1047].forEach((f,n)=>setTimeout(()=>beep(f,.18),n*90))}
     wear[key]=sel;put('wear',wear);dress();pick=null;joy=1;draw()};
   fresh=false;tryOn();if(!running){running=true;requestAnimationFrame(preview)}}
 function openInv(){openShop();inv=true;fresh=true;draw()}
@@ -881,8 +885,9 @@ const scard=document.createElement('div');scard.style.cssText='position:absolute
 $('game').insertBefore(sui,$('start'));$('game').insertBefore(scard,$('start'));
 const tabsB=Object.keys(items).map(k=>{const b=btn(icons[k]+' '+items[k][0],()=>{scat=k;sel=-1;dirty=true;dress();beep(520,.06)},sui);b.dataset.k=k;b.style.margin='2px';b.style.padding='5px 10px';return b});
 const sname=document.createElement('b');scard.append(sname);
-const sbuy=btn('',()=>{if(sel<0)return;const [,price]=items[scat][1][sel],has=!price||owned.includes(scat+sel);
-  if(!has){if(price<0||wallet<price)return;wallet-=price;owned.push(scat+sel);put('wallet',wallet);put('owned',owned);burst(0xffd84d,60);[523,659,784,1047].forEach((f,n)=>setTimeout(()=>beep(f,.18),n*90))}
+const sbuy=btn('',async()=>{if(sel<0)return;const cat=scat,n=sel,[,price]=items[cat][1][n],has=!price||owned.includes(cat+n);
+  let free=false;if(!has&&price>0&&window.limInfo&&limInfo(cat+n)){if(wallet<price)return;const r=await limBuy(cat+n,price);if(!r||owned.includes(cat+n)||cat!==scat||n!==sel){if(r&&!owned.includes(cat+n)){if(r!=='free'){wallet=Math.max(0,wallet-price);put('wallet',wallet)}owned.push(cat+n);put('owned',owned)}return}free=r==='free'}
+  if(!has){if(price<0||(!free&&wallet<price))return;if(!free)wallet-=price;owned.push(scat+sel);put('wallet',wallet);put('owned',owned);burst(0xffd84d,60);[523,659,784,1047].forEach((f,n)=>setTimeout(()=>beep(f,.18),n*90))}
   wear[scat]=sel;put('wear',wear);dress();dirty=true},scard);
 const state=i=>{const [name,price]=items[scat][1][i],has=!price||owned.includes(scat+i);return{name,price,has,on:wear[scat]===i,tag:wear[scat]===i?'✓ لابسه':has?'عندك':price===-2?'🎟️ بكود':price<0?'🎁 يوم 7':'★ '+price}};
 function display(i){const old=wear;wear={...old,[scat]:i};dress();let g=new THREE.Group();
@@ -911,7 +916,8 @@ function shopTick(){const inside=world&&playing&&P.x>WX+200;
   tabsB.forEach(b=>b.style.background=b.dataset.k===scat?'#ffd84d':'var(--paper)');
   scard.style.display=sel<0?'none':'flex';
   if(sel>=0){const s=state(sel);sname.textContent=s.name;const short=s.price-wallet,t=s.on?'✓ لابسه':s.has?'البس':s.price<0?s.tag:short>0?'ناقصك ★ '+short:'اشتري ★ '+s.price;
-    if(sbuy.textContent!==t)sbuy.textContent=t;sbuy.disabled=s.on||(!s.has&&(s.price<0||short>0))}}
+    const L=!s.has&&s.price>0&&window.limInfo&&limInfo(scat+sel),tx=L?(L.over?L.text:t+' · '+L.text):t;
+    if(sbuy.textContent!==tx)sbuy.textContent=tx;sbuy.disabled=s.on||(!s.has&&(s.price<0||short>0||!!(L&&L.over)))}}
 
 let last=performance.now();
 function loop(now){
@@ -1274,6 +1280,7 @@ function showOwner(){open_('owner');box.className='owner';
   act(stars,'⚡ مضاعفة ساعة',()=>setLive({doubleUntil:I(Date.now()+36e5)}),'b');
   act(bans,'🚫 احظر',async()=>{const x=target();if(!x)return 'اكتب يوزر المحظور';const hours=Math.max(0,+h.value||0);await call(BANS+x,await json({on:S('1'),until:I(hours?Date.now()+Math.round(hours*36e5):0)}));return hours?'انحظر '+hours+' ساعة':'انحظر حظر دائم'},'r');
   act(bans,'✅ فك الحظر',async()=>{const x=target();if(!x)return 'اكتب يوزر المحظور';await call(BANS+x,await json({on:S('0')}))},'g');
+  limitCard(card('🔥 عرض محدود'),n);
   const codes=card('🎟️ كود جديد'),cv=input(codes,'عدد النجوم','number');n.style.userSelect=n.style.webkitUserSelect='text';
   const make=reward=>async()=>{const amount=Math.min(100000,Math.floor(+cv.value||0));if(!reward&&amount<1)return 'اكتب عدد النجوم';
     const abc='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>abc[b%32]).join('');
@@ -1281,6 +1288,36 @@ function showOwner(){open_('owner');box.className='owner';
   act(codes,'⭐ كود نجوم',make(),'y');act(codes,'👑 كود التاج',make('hat17'),'b');act(codes,'💎 كود الماسي',make('color11'),'g');
   act(all,'📢 أرسل',async()=>{const t=m.value.trim();if(!t)return 'اكتب النص';await setLive({news:S(t),newsId:S(Date.now())})},'y');
   act(all,'🗑️ امسح',()=>setLive({news:S('')}),'r')}
+// العروض المحدودة: عدد نسخ أو وقت
+const LIMITS=DOC.replace('/saves/','/limits'),FULL=LIMITS.slice(LIMITS.indexOf('projects/'));
+let limits={},skew=0,buying=false;try{limits=JSON.parse(ls.getItem('limits'))||{}}catch(e){}
+const int=(f,k)=>+((f[k]||{}).integerValue)||0;
+async function loadLimits(){try{const j=await call(LIMITS+'?pageSize=200'),o={};for(const d of j.documents||[]){const f=d.fields||{};o[d.name.split('/').pop()]={max:int(f,'max'),sold:int(f,'sold'),until:int(f,'until')}}limits=o;ls.setItem('limits',JSON.stringify(o))}catch(e){}}
+async function syncClock(){const r=await call(PRO+ses.user+'?updateMask.fieldPaths=uid&updateMask.fieldPaths=seen',await json({uid:S(ses.uid),seen:I(Date.now())}));skew=Date.parse(r.updateTime)-Date.now()}
+window.limInfo=id=>{const l=limits[id];if(!l)return null;const t=l.until?Math.ceil((l.until-Date.now()-skew)/1000):0,left=l.max-l.sold;
+  if((l.until&&t<=0)||(l.max&&left<=0))return{over:true,text:'غير متاحة للبيع'};const a=[];
+  if(l.max)a.push('متبقي '+left);if(l.until)a.push('⏳ '+(t>=86400?Math.floor(t/86400)+' يوم ':'')+[Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':'));
+  return{over:false,text:a.join(' · ')}};
+window.limBuy=async(id,price)=>{if(buying)return false;if(!ses||blocked){say('سجل دخول عشان تشتري العرض');return false}buying=true;
+  try{await syncClock();await loadLimits();const l=limits[id];if(!l)return true;
+    if(l.max){try{await call(LIMITS+'/'+id+'/buyers/'+ses.uid,{headers:await auth()});return 'free'}catch(e){if(e.status!==404)throw e}}
+    if(limInfo(id).over||wallet<price){say('ما تقدر تشتريها');return false}
+    if(l.max)await call(LIMITS.replace('/limits',':commit'),{method:'POST',headers:{...await auth(),'Content-Type':'application/json'},body:JSON.stringify({writes:[
+      {update:{name:FULL+'/'+id+'/buyers/'+ses.uid,fields:{at:I(Date.now())}},currentDocument:{exists:false}},
+      {transform:{document:FULL+'/'+id,fieldTransforms:[{fieldPath:'sold',increment:I(1)}]}}]})});
+    if(l.max)l.sold++;return true}
+  catch(e){say('ما تم الشراء، جرب مرة ثانية');return false}finally{buying=false}};
+loadLimits();setInterval(loadLimits,30000);if(ses)syncClock().catch(()=>{});
+setInterval(()=>document.querySelectorAll('[data-lim],[data-buy]').forEach(e=>{const id=e.dataset.lim||e.dataset.buy,L=limInfo(id);if(!L)return;
+  if(e.dataset.buy){e.textContent=L.over?L.text:e.dataset.base+' · '+L.text;if(L.over)e.disabled=true}else e.textContent=L.text}),1000);
+function limitCard(c,n){const pick=el('select','',null,c);pick.style.cssText='font:16px Tahoma;padding:8px;border-radius:10px;width:100%';
+  for(const k in items)items[k][1].forEach(([name,price],i)=>{if(price>0){const o=el('option',items[k][0]+': '+name,null,pick);o.value=k+i}});
+  const q=field('عدد النسخ (فاضي = بدون حد)','number'),h=field('المدة بالساعات (فاضي = بدون)','number');c.append(q,h);
+  const act=(text,fn)=>el('button',text,async()=>{n.textContent='لحظة...';try{n.textContent=await fn()||'تم ✓';await loadLimits()}catch(e){n.textContent=oops(e)}},c,'y');
+  const write=async(max,until)=>{await call(LIMITS+'/'+pick.value,await json({max:I(max),sold:I(0),until:I(until)}))};
+  act('✅ ابدأ العرض',async()=>{const max=Math.max(0,Math.floor(+q.value||0)),hours=Math.max(0,+h.value||0);if(!max&&!hours)return 'اكتب عدد أو مدة';await syncClock();await write(max,hours?Math.round(Date.now()+skew+hours*36e5):0)});
+  act('⛔ أوقف البيع',()=>write(0,1));
+  act('↩️ رجّعها عادية',async()=>{await call(LIMITS+'/'+pick.value,{method:'DELETE',headers:await auth()})})}
 // أكواد الاستبدال (كل كود مرة وحدة لكل اللاعبين)
 const USED=DOC.replace('/saves/','/redeemed'),CODE=DOC.replace('/saves/','/codes/');
 const hashOf=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
