@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="31">
+<meta name="game-version" content="32">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -471,7 +471,7 @@ let msgT;
 function say(s){$('msg').textContent=s;$('msg').style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>$('msg').style.display='none',1400)}
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 
-$('play').onclick=()=>{try{ac=ac||new AudioContext()}catch(e){}won=false;world=false;riding=false;$('title').className='';$('title').textContent='قفزة السحاب';stars=0;{const g=get('coinsGot',[]);coins.forEach((c,i)=>c.visible=!g.includes(i))}cp=Math.min(get('cp',0),checks.length-1);fromStart=cp===0;falls=0;clock=0;spawn();playing=true;$('start').style.display='none'};
+$('play').onclick=()=>{try{ac=ac||new AudioContext()}catch(e){}won=false;world=false;riding=false;$('title').className='';$('title').textContent='قفزة السحاب';stars=0;{const g=get('coinsGot',[]);coins.forEach((c,i)=>c.visible=!g.includes(i))}put('top',Math.max(get('top',0),get('cp',0)));put('cp',0);cp=0;fromStart=true;falls=0;clock=0;spawn();playing=true;$('start').style.display='none'};
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'){e.preventDefault();if(!e.repeat)buffer=.15}});
 addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
@@ -667,7 +667,7 @@ btn('ادخل',()=>{const c=codeBox.value.trim();if(/^\d{4}$/.test(c))enter(c,tr
 online.append(note);online.style.display='none';
 $('play').before(menu,online);
 let canResume=false,resumeYaw=0;
-const home=btn('🏠',()=>{if($('start').style.display==='none'&&!won){canResume=true;resumeYaw=yaw}playing=false;$('start').style.display='flex'},$('game'));home.style.cssText+=';position:absolute;top:104px;right:10px;margin:0';$('game').insertBefore(home,$('start'));
+const home=btn('🏠',()=>{const run=$('start').style.display==='none'&&!won&&!world;if(run&&!home.sure){home.sure=true;say('اضغط 🏠 مرة ثانية. بتعيد من الأول');setTimeout(()=>home.sure=false,2000);return}home.sure=false;if($('start').style.display==='none'&&!won){canResume=world;resumeYaw=yaw;if(!world){put('top',Math.max(get('top',0),cp));put('cp',0)}}playing=false;$('start').style.display='flex'},$('game'));home.style.cssText+=';position:absolute;top:104px;right:10px;margin:0';$('game').insertBefore(home,$('start'));
 $('start').style.overflowY='auto';
 
 // الهدية اليومية
@@ -688,7 +688,7 @@ shop.id='shop';menu.id='modes';
 const wal=document.createElement('div');wal.id='wal';$('title').after(wal);
 const dock=document.createElement('div');dock.id='dock';const tiles=document.createElement('div');tiles.id='tiles';
 const small=[...$('start').children].filter(e=>e.tagName==='BUTTON'&&e!==$('play'));
-small.forEach(b=>tiles.append(b));
+small.forEach(b=>{if(b.textContent==='ابدأ من الأول')b.style.display='none';tiles.append(b)});
 const how=btn('كيف ألعب؟',()=>{$('info').hidden=!$('info').hidden},dock);how.id='how';
 dock.prepend(menu,online,tiles);
 const LOOK=[['بطيء',.6],['عادي',1],['سريع',1.6]];
