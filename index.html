@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="34">
+<meta name="game-version" content="35">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -343,7 +343,7 @@ setInterval(()=>{if(mute||document.hidden)return;const inMenu=$('start').style.d
 addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume&&ac.resume()}catch(e){}});
 let mute=false;try{mute=localStorage.getItem('mute')==='1'}catch(e){}
 const body=hero.children[0];
-const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},put=(k,v)=>{if(window.frozen)return;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let wallet=get('wallet',0),owned=get('owned',[]),wear={pet:0,head:0,leg:0,...get('wear',{color:0,hat:0,trail:0})},fromStart=true,paused=false,tick=0;
 const items={color:['اللون',[['برتقالي',0,0xff6a3d],['بنفسجي',0,0x8b6cff],['أخضر',10,0x35c46a],['وردي',10,0xff4fa0],['أسود',30,0x222233],['ذهبي',80,0xffc81e],['أحمر',40,0xe02b3c],['سماوي',40,0x35d6ff],['ليموني',60,0xc6ff2e],['كحلي',50,0x1f3a93],['فيروزي',70,0x12b8a6],['الماسي',-1,0xbdf4ff],['أبيض',50,0xf4f4f4],['بني',40,0x8a5a35],['زيتي',60,0x6b7d2a],['خوخي',70,0xffa984],['عنابي',90,0x7a1f3d],['فضي',120,0xb9c2d0]]],
 hat:['القبعة',[['بدون',0],['كاب',15],['قرون',25],['تاج',60],['مروحة',100],['هالة',90],['سماعات',70],['ساحر',120],['أذان قطة',50],['طباخ',90],['وحيد القرن',150],['قبعة كاوبوي',130],['خوذة فضاء',200],['زهرة',60],['أرنب',80],['فيونكة',45],['قبعة الحفلة',35],['تاج المجرة',-2],['تنين',180]]],
@@ -492,6 +492,8 @@ const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 let solo=false;
 const runUser=()=>(get('ses',null)||{}).user||'';
 function saveRun(){if(solo&&!world&&!net&&!won)put('run',{u:runUser(),cp,clock,falls,stars})}
+let lastTick=performance.now();
+setInterval(()=>{const now=performance.now();if(solo&&!world&&paused&&shop.style.display==='block'&&$('start').style.display==='none')clock+=(now-lastTick)/1000;lastTick=now},200);
 setInterval(saveRun,500);addEventListener('pagehide',saveRun);document.addEventListener('visibilitychange',saveRun);
 $('play').onclick=()=>{try{ac=ac||new AudioContext()}catch(e){}won=false;world=false;riding=false;$('title').className='';$('title').textContent='قفزة السحاب';stars=0;{const g=get('coinsGot',[]);coins.forEach((c,i)=>c.visible=!g.includes(i))}{const r=net?null:get('run',null),ok=r&&r.u===runUser();cp=ok?Math.min(r.cp,checks.length-1):0;clock=ok?r.clock:0;falls=ok?r.falls:0;stars=ok?r.stars:0;fromStart=true;solo=!net;if(!net)put('cp',cp)}spawn();playing=true;$('start').style.display='none'};
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'){e.preventDefault();if(!e.repeat)buffer=.15}});
@@ -700,7 +702,7 @@ const today=()=>new Date().toLocaleDateString('en-CA');
 function giftView(){if(shop.style.display!=='block'){paused=playing;playing=false}shop.textContent='';shop.style.display='block';
   const ready=gift.last!==today(),h=document.createElement('h2');h.textContent='🎁 الهدية اليومية: عندك ★ '+wallet;shop.append(h);
   prizes.forEach((v,i)=>{const got=i<gift.n||(!ready&&gift.n===0),b=btn('يوم '+(i+1)+': ★ '+v+(i===6?' + اللون الماسي':'')+(got?' ✓':''),()=>{},shop);b.style.display='block';b.style.margin='6px auto';b.disabled=true;if(ready&&i===gift.n)b.style.background='#ffb000';if(got)b.style.opacity=.5});
-  if(ready)btn('استلم هدية اليوم',async e=>{const b=e.currentTarget;b.disabled=true;let day;try{day=window.serverDay?await serverDay():today()}catch(x){b.disabled=false;say('لازم نت عشان تستلم الهدية');return}if(gift.last>=day){say('استلمت هدية اليوم');return}wallet+=prizes[gift.n];if(gift.n===6&&!owned.includes('color11'))owned.push('color11');gift={n:(gift.n+1)%7,last:day};put('gift',gift);put('wallet',wallet);put('owned',owned);beep(990,.3);giftView()},shop);
+  if(ready)btn('استلم هدية اليوم',async e=>{const b=e.currentTarget;b.disabled=true;let day;try{day=await serverDay()}catch(x){b.disabled=false;say('سجل دخول وشغّل النت عشان تستلم الهدية');return}if(gift.last>=day){say('استلمت هدية اليوم');return}wallet+=prizes[gift.n];if(gift.n===6&&!owned.includes('color11'))owned.push('color11');gift={n:(gift.n+1)%7,last:day};put('gift',gift);put('wallet',wallet);put('owned',owned);beep(990,.3);giftView()},shop);
   else{const t=document.createElement('p');t.textContent='استلمت هدية اليوم، تعال بكرة';shop.append(t)}
   btn('رجوع',()=>{shop.style.display='none';playing=paused},shop)}
 btn('🎁 الهدية اليومية',giftView,$('start'));
@@ -950,8 +952,8 @@ let M={};try{M=JSON.parse(localStorage.getItem('xm'))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem('xm',JSON.stringify(M))}catch(e){}};
 // المهمات: [مفتاح، اسم، الهدف، الجائزة بالنجوم]
 const Q=[['star','اجمع النجوم المخبأة',8,40],['goal','سجّل أهداف',3,30],['isle','زر جزيرة الملاهي',1,10],['wheel','اركب العجلة الدوارة',1,15],['coast','اركب الأفعوانية',1,20],['car','سق السيارة',1,10],['chat','قل شي بالشات',1,5]];
-function daily(){const d=new Date().toLocaleDateString('en-CA');if(M.day&&M.day>=d)return;M={day:d};save();if(typeof hid!=='undefined')hid.forEach(m=>m.userData.got=false)}
-function prog(k,n=1){daily();const q=Q.find(a=>a[0]===k),v=M[k]||0;if(v>=q[2])return;M[k]=v+n;save();
+function daily(){const d=window.srvDay;if(!d)return false;if(M.day&&M.day>=d)return true;M={day:d};save();if(typeof hid!=='undefined')hid.forEach(m=>m.userData.got=false);return true}
+function prog(k,n=1){if(!daily())return;const q=Q.find(a=>a[0]===k),v=M[k]||0;if(v>=q[2])return;M[k]=v+n;save();
  if(M[k]>=q[2]){wallet+=q[3];put('wallet',wallet);say('✅ '+q[1]+'  +'+q[3]+' ★');beep(880,.3);burst(0xffd84d,30)}}
 // جزيرة الملاهي
 solid(0,0,-45,7,12,0xd9b98a);solid(0,0,-71,44,40,0x57b85f);sign('🎡 جزيرة الملاهي',0,6,-52);
@@ -1068,7 +1070,7 @@ const tick0=worldTick;worldTick=()=>{tick0();const on=world&&playing;bar.style.d
  if(P.z<-52)prog('isle');
  for(const m of hid)if(m.visible){m.rotation.y+=.04;if(m.position.distanceTo(new THREE.Vector3(P.x,P.y+1,P.z))<1.8){m.userData.got=true;(M.h=M.h||[]).push(m.userData.i);save();m.visible=false;beep(990,.1);say('⭐ لقيت نجمة!');prog('star')}}
  const hit=Math.abs(ball.position.z+13)<.1&&Math.abs(ball.position.x-W-21)<.1;if(hit&&!onBall&&kick.me&&clk>1&&$('msg').textContent.includes('قووو')){goals++;prog('goal');if(net)send('⚽ أهدافي: '+goals)}onBall=hit;
- daily();panel.textContent='📋 مهمات اليوم (اضغط للإغلاق)\n'+Q.map(([k,t,g,r])=>((M[k]||0)>=g?'✅ ':'⬜ ')+t+' '+Math.min(M[k]||0,g)+'/'+g+'  ★'+r).join('\n')};
+ daily();panel.textContent='📋 مهمات اليوم (اضغط للإغلاق)\n'+(window.srvDay?'':'سجل دخول وشغّل النت عشان تنحسب\n')+Q.map(([k,t,g,r])=>((M[k]||0)>=g?'✅ ':'⬜ ')+t+' '+Math.min(M[k]||0,g)+'/'+g+'  ★'+r).join('\n')};
 })();
 
 </script><script>
@@ -1096,6 +1098,10 @@ function merge(base,local,cloud){const B=JSON.parse(base),L=JSON.parse(local),C=
     else if(k==='best30')v=String(Math.min(n(l),n(c)));
     else v=l;
     if(typeof v==='string')out[k]=v}
+  // لو صرف الجهازين أكثر من الرصيد، تنلغي مشتريات هذا الجهاز
+  if(n(C.wallet)+n(L.wallet)-n(B.wallet)<0){const had=arr(B.owned),theirs=arr(C.owned);
+    if(arr(L.owned).some(x=>!had.includes(x)&&!theirs.includes(x))){const prize=arr(L.owned).filter(x=>x==='color11'||x==='hat17');
+      out.wallet=C.wallet;out.owned=JSON.stringify([...new Set([...theirs,...had,...prize])]);if(C.wear!==undefined)out.wear=C.wear}}
   return JSON.stringify(out)}
 const upload=async data=>call(DOC+ses.uid,{method:'PATCH',headers:{...await auth(),'Content-Type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:data}}})});
 // يقرأ السحابة قبل الرفع ويدمج، عشان جهاز ما يمسح تقدم جهاز
@@ -1140,8 +1146,9 @@ async function enter(user,pass,isNew){user=user.trim().toLowerCase();
   const j=await call('https://identitytoolkit.googleapis.com/v1/accounts:'+(isNew?'signUp':'signInWithPassword')+'?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:user+'@cloudjump.game',password:pass,returnSecureToken:true})});
   ses={uid:j.localId,refresh:j.refreshToken,user};idToken=j.idToken;expires=Date.now()+3000000;
   const info=isNew?null:await banned(user);if(info&&user!==OWNER){block(info,true);banScreen();return}
-  const cloud=isNew?null:await pull();if(cloud){const guest=+ls.getItem('cp')||+ls.getItem('wallet')||(ls.getItem('owned')||'[]')!=='[]';if(guest&&asked!==user){asked=user;throw Error('ASK')}restore(cloud)}else await push();
-  ls.setItem('ses',JSON.stringify(ses));location.reload()}
+  const cloud=isNew?null:await pull();if(cloud){const guest=+ls.getItem('cp')||+ls.getItem('wallet')||(ls.getItem('owned')||'[]')!=='[]';if(guest&&asked!==user){asked=user;throw Error('ASK')}restore(cloud);ls.setItem('ses',JSON.stringify(ses))}
+  else{window.frozen=true;KEYS.concat('synced','run').forEach(k=>ls.removeItem(k));ls.setItem('ses',JSON.stringify(ses));try{await push()}catch(e){}}
+  location.reload()}
 const why=e=>{const m=e.message;return m==='ASK'?'تنبيه: تقدم الضيف على هالجهاز رح ينمسح. اضغط «دخول» مرة ثانية للتأكيد':m.startsWith('BAN:')?m.slice(4):m.includes('EMAIL_EXISTS')?'اليوزر مأخوذ، جرب غيره':/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)?'اليوزر أو كلمة السر غلط':m==='BAD_USER'?'اليوزر: من 3 إلى 16 حرف إنجليزي أو أرقام':m.includes('WEAK_PASSWORD')?'كلمة السر 6 خانات على الأقل':'ما قدرنا نتصل: '+m};
 const box=document.createElement('div');box.id='acc';box.style.cssText='position:absolute;inset:0;z-index:9;visibility:visible;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:30px 16px';
 document.getElementById('game').append(box);
@@ -1158,7 +1165,7 @@ function tmp(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionS
 const oops=e=>e.status===404?'ما لقيناه. لازم يفتح آخر نسخة وهو مسجل دخول':e.status===403?'لازم تحط الـ Rules الجديدة في Firebase':'ما قدرنا نتصل';
 const json=async body=>({method:'PATCH',headers:{...await auth(),'Content-Type':'application/json'},body:JSON.stringify({fields:body})});
 const S=v=>({stringValue:String(v)}),I=v=>({integerValue:String(v)});
-window.serverDay=async()=>{if(!ses)return new Date().toLocaleDateString('en-CA');const r=await call(PRO+ses.user+'?updateMask.fieldPaths=uid&updateMask.fieldPaths=seen',await json({uid:S(ses.uid),seen:I(Date.now())}));return new Date(r.updateTime).toLocaleDateString('en-CA')};
+window.serverDay=async()=>{if(!ses||blocked)throw Error('NO_LOGIN');const r=await call(PRO+ses.user+'?updateMask.fieldPaths=uid&updateMask.fieldPaths=seen',await json({uid:S(ses.uid),seen:I(Date.now())}));return new Date(r.updateTime).toLocaleDateString('en-CA')};
 const myStats=()=>{let w={};try{w=JSON.parse(ls.getItem('wear'))||{}}catch(e){}return{cp:Math.max(num('top'),num('cp')),stars:num('wallet'),ach:count('ach'),wear:w}};
 async function beat(){if(!ses||blocked||document.hidden)return;if(num('cp')>num('top'))ls.setItem('top',num('cp'));const m=myStats();
   try{await call(PRO+ses.user,await json({uid:S(ses.uid),seen:I(Date.now()),cp:I(m.cp),stars:I(m.stars),ach:I(m.ach),wear:S(JSON.stringify(m.wear))}))}catch(e){}}
@@ -1194,7 +1201,7 @@ function authScreen(isNew,name){open_('me');box.className='auth'+(isNew?' new':'
   const p2=isNew?make('أعد كلمة السر','password','new-password'):null;
   const lab=el('label','',null,pane),eye=el('input','',null,lab);eye.type='checkbox';lab.append('إظهار كلمة السر');
   eye.onchange=()=>{for(const i of [p,p2])if(i)i.type=eye.checked?'text':'password'};
-  const n=el('p',isNew?'اليوزر من 3 إلى 16 حرف أو رقم، وكلمة السر 6 على الأقل':'',null,pane);
+  const n=el('p',isNew?'الحساب الجديد يبدأ من الصفر. كلمة السر 6 على الأقل':'',null,pane);
   const go=async()=>{if(busy)return;if(p2&&p.value!==p2.value){n.textContent='كلمتين السر ما تطابقوا';return}
     busy=true;n.textContent='لحظة...';try{await enter(u.value,p.value,isNew)}catch(e){ses=null;n.textContent=why(e)}busy=false};
   el('button',isNew?'إنشاء الحساب':'دخول',go,pane,'main');
@@ -1324,6 +1331,8 @@ let lastSync=0;
 async function sync(force){if(!ses||blocked||busy)return;if(!force&&(ls.getItem('synced')===snap()||Date.now()-lastSync<20000))return;busy=true;lastSync=Date.now();
   try{await commit();failed=''}catch(e){failed=e.message}busy=false}
 if(blocked){ses=blocked.ses;banScreen()}else if(ses)sync(true);else show();
+const refreshDay=async()=>{try{window.srvDay=await serverDay()}catch(e){}};
+refreshDay();setInterval(refreshDay,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay()});
 watchBan();setInterval(watchBan,10000);document.addEventListener('visibilitychange',watchBan);
 setInterval(()=>sync(false),2000);
 window.addEventListener('pagehide',()=>sync(true));
