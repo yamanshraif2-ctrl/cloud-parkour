@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="32">
+<meta name="game-version" content="34">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -165,6 +165,23 @@ button:active{transform:translateY(3px)}
 #tiles button:nth-child(4n){background:linear-gradient(#b592ff,#7048d6)!important}
 @keyframes float{50%{transform:translateY(-5px)}}
 @keyframes glow{50%{filter:brightness(1.12);scale:1.03}}
+#acc.auth{padding:12px!important}#acc.auth:before{content:none}
+#acc.auth .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px 34px;width:100%;margin:auto 0;direction:rtl}
+#acc.auth .side{display:flex;flex-direction:column;align-items:center;gap:10px;width:290px;max-width:100%;text-align:center}#acc.auth h1{margin:0;font-weight:400;font-size:44px;color:#ffd84d;text-shadow:0 5px 0 #c2410c}
+#acc.auth .hop{position:relative;width:210px;height:100px;direction:ltr}
+#acc.auth .hop i{position:absolute;width:64px;height:20px;border-radius:8px;background:linear-gradient(#4ade80 40%,#a1662f 40%);box-shadow:0 6px 0 #0003}
+#acc.auth .hop i:nth-child(1){left:0;top:76px}#acc.auth .hop i:nth-child(2){left:73px;top:44px}#acc.auth .hop i:nth-child(3){left:146px;top:12px}
+#acc.auth .pane{display:flex;flex-direction:column;gap:7px;width:310px;max-width:100%;box-sizing:border-box;padding:10px 18px 14px;border-radius:26px;background:#fff;color:#1d2350;box-shadow:0 10px 0 #1d235055;text-align:center}
+#acc.auth h2{font-size:23px}
+#acc.auth .pane input:not([type=checkbox]){width:100%;padding:6px;background:#eef0ff;box-shadow:inset 0 0 0 2px #c7ccf5}
+#acc.auth .pane input:focus{outline:3px solid #3aa7ff}
+#acc.auth label{font-size:15px;display:flex;gap:6px;justify-content:center;align-items:center}#acc.auth label input{width:18px;height:18px;margin:0;padding:0;box-shadow:none}
+#acc.auth .pane p{font-size:14px;min-height:18px;color:#b91c1c}#acc.auth.new .pane p{color:#4b5277}
+#acc.auth button{width:100%;max-width:290px;flex-shrink:0;text-decoration:none;padding:7px}
+#acc.auth button.main{background:#ffb000;color:#1d2350;box-shadow:0 5px 0 #b45309;font-size:23px}
+#acc.auth.new .pane button.main{background:#2fd06f;box-shadow:0 5px 0 #15803d}
+#acc.auth button.swap{background:#fff;color:#1d2350;box-shadow:none;font-size:17px}
+#acc.auth button.guest{background:none;color:#fff;box-shadow:none;text-decoration:underline;font-size:16px;padding:2px}
 </style>
 <script src="three.min.js"></script><script src="mqtt.min.js"></script><script>
 (()=>{const id=Math.random().toString(36).slice(2,10);let client;
@@ -459,7 +476,7 @@ function draw(){const old=shop.querySelector('.cards'),y=old?old.scrollTop:0;sho
 function openInv(){openShop();inv=true;fresh=true;draw()}
 function openShop(){inv=false;pick=null;fresh=true;if(shop.style.display!=='block')paused=playing;playing=false;draw();shop.style.display='block'}
 btn('المتجر',openShop,$('start'));
-btn('ابدأ من الأول',e=>{const b=e.currentTarget;if(!b.sure){b.sure=true;b.textContent='متأكد؟';setTimeout(()=>{b.sure=false;b.textContent='ابدأ من الأول'},3000);return}b.sure=false;b.textContent='ابدأ من الأول';put('cp',0);$('play').click()},$('start'));
+btn('ابدأ من الأول',e=>{const b=e.currentTarget;if(!b.sure){b.sure=true;b.textContent='متأكد؟';setTimeout(()=>{b.sure=false;b.textContent='ابدأ من الأول'},3000);return}b.sure=false;b.textContent='ابدأ من الأول';put('cp',0);put('run',null);solo=false;$('play').click()},$('start'));
 const sb=btn('🛒',openShop,$('game'));sb.style.cssText+=';position:absolute;top:56px;right:10px;margin:0';$('game').insertBefore(sb,$('start'));
 const mb=document.createElement('button');mb.textContent=mute?'🔇':'🔊';mb.setAttribute('aria-label','الصوت');mb.style.cssText='position:absolute;top:56px;left:10px;font-size:20px;border:0;border-radius:10px;padding:6px 10px;background:var(--paper)';mb.onclick=()=>{mute=!mute;try{localStorage.setItem('mute',mute?'1':'0')}catch(e){}mb.textContent=mute?'🔇':'🔊'};$('hud').after(mb);
 let cp=0,falls=0,t=0,clock=0,playing=false,yaw=0,ground=null,coyote=0,buffer=0,mx=0,my=0,walk=0;
@@ -471,7 +488,12 @@ let msgT;
 function say(s){$('msg').textContent=s;$('msg').style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>$('msg').style.display='none',1400)}
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 
-$('play').onclick=()=>{try{ac=ac||new AudioContext()}catch(e){}won=false;world=false;riding=false;$('title').className='';$('title').textContent='قفزة السحاب';stars=0;{const g=get('coinsGot',[]);coins.forEach((c,i)=>c.visible=!g.includes(i))}put('top',Math.max(get('top',0),get('cp',0)));put('cp',0);cp=0;fromStart=true;falls=0;clock=0;spawn();playing=true;$('start').style.display='none'};
+// جولة الباركور المحفوظة: المرحلة والوقت مع بعض
+let solo=false;
+const runUser=()=>(get('ses',null)||{}).user||'';
+function saveRun(){if(solo&&!world&&!net&&!won)put('run',{u:runUser(),cp,clock,falls,stars})}
+setInterval(saveRun,500);addEventListener('pagehide',saveRun);document.addEventListener('visibilitychange',saveRun);
+$('play').onclick=()=>{try{ac=ac||new AudioContext()}catch(e){}won=false;world=false;riding=false;$('title').className='';$('title').textContent='قفزة السحاب';stars=0;{const g=get('coinsGot',[]);coins.forEach((c,i)=>c.visible=!g.includes(i))}{const r=net?null:get('run',null),ok=r&&r.u===runUser();cp=ok?Math.min(r.cp,checks.length-1):0;clock=ok?r.clock:0;falls=ok?r.falls:0;stars=ok?r.stars:0;fromStart=true;solo=!net;if(!net)put('cp',cp)}spawn();playing=true;$('start').style.display='none'};
 addEventListener('keydown',e=>{keys[e.code]=1;if(e.code==='Space'){e.preventDefault();if(!e.repeat)buffer=.15}});
 addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
@@ -546,7 +568,7 @@ function step(dt){
   }
   for(let i=cp+1;i<checks.length;i++){const c=checks[i];if(ground&&Math.abs(P.x-c.x)<3&&Math.abs(P.z-c.z)<3){cp=i;if(!net)put('cp',Math.max(i,get('cp',0)));say(checks[i].name||'انحفظ تقدمك');burst(0x35c46a,40);beep(780,.35)}}
   if(!world&&ground&&Math.abs(P.z-goal.z)<3.5&&Math.abs(P.y-goal.y)<.1){
-    burst(0xffd400,60);burst(0xff4fa0,60);won=true;playing=false;put('coinsGot',[]);if(net)raceWin();if(!net)put('cp',0);let best=clock;
+    burst(0xffd400,60);burst(0xff4fa0,60);won=true;playing=false;put('coinsGot',[]);if(net)raceWin();if(!net){put('cp',0);if(solo){put('run',null);solo=false}}let best=clock;
     try{const b=+localStorage.getItem('best30');if(b&&(b<best||!fromStart))best=b;if(fromStart||b)localStorage.setItem('best30',best)}catch(e){}
     $('title').textContent='🏆 فزت! 🏆';$('title').className='win';$('info').hidden=false;
     $('info').textContent=`وقتك ${fmt(clock)}، وأفضل وقت ${fmt(best)}. طحت ${falls} مرة. جمعت ${stars} من ${coins.length} نجمة.`;
@@ -667,7 +689,7 @@ btn('ادخل',()=>{const c=codeBox.value.trim();if(/^\d{4}$/.test(c))enter(c,tr
 online.append(note);online.style.display='none';
 $('play').before(menu,online);
 let canResume=false,resumeYaw=0;
-const home=btn('🏠',()=>{const run=$('start').style.display==='none'&&!won&&!world;if(run&&!home.sure){home.sure=true;say('اضغط 🏠 مرة ثانية. بتعيد من الأول');setTimeout(()=>home.sure=false,2000);return}home.sure=false;if($('start').style.display==='none'&&!won){canResume=world;resumeYaw=yaw;if(!world){put('top',Math.max(get('top',0),cp));put('cp',0)}}playing=false;$('start').style.display='flex'},$('game'));home.style.cssText+=';position:absolute;top:104px;right:10px;margin:0';$('game').insertBefore(home,$('start'));
+const home=btn('🏠',()=>{saveRun();if($('start').style.display==='none'&&!won){canResume=true;resumeYaw=yaw}playing=false;$('start').style.display='flex'},$('game'));home.style.cssText+=';position:absolute;top:104px;right:10px;margin:0';$('game').insertBefore(home,$('start'));
 $('start').style.overflowY='auto';
 
 // الهدية اليومية
@@ -688,7 +710,7 @@ shop.id='shop';menu.id='modes';
 const wal=document.createElement('div');wal.id='wal';$('title').after(wal);
 const dock=document.createElement('div');dock.id='dock';const tiles=document.createElement('div');tiles.id='tiles';
 const small=[...$('start').children].filter(e=>e.tagName==='BUTTON'&&e!==$('play'));
-small.forEach(b=>{if(b.textContent==='ابدأ من الأول')b.style.display='none';tiles.append(b)});
+small.forEach(b=>{tiles.append(b)});
 const how=btn('كيف ألعب؟',()=>{$('info').hidden=!$('info').hidden},dock);how.id='how';
 dock.prepend(menu,online,tiles);
 const LOOK=[['بطيء',.6],['عادي',1],['سريع',1.6]];
@@ -1160,9 +1182,24 @@ function show(){const my=open_('me');
     el('button','👥 أصحابي',showFriends);
     el('button','تسجيل خروج',async()=>{try{if(!await commit())return}catch(e){n.textContent='ما انحفظ تقدمك، شغّل النت قبل الخروج';return}ses=null;KEYS.concat('ses','synced').forEach(x=>ls.removeItem(x));location.reload()});
     el('button','رجوع',close);return}
-  el('h2','تسجيل الدخول');const u=field('اليوزر (إنجليزي)','text'),p=field('كلمة السر','password'),n=el('p','');
-  const go=async isNew=>{if(busy)return;busy=true;n.textContent='لحظة...';try{await enter(u.value,p.value,isNew)}catch(e){ses=null;n.textContent=why(e)}busy=false};
-  el('button','دخول',()=>go(false));el('button','حساب جديد',()=>go(true));el('button','العب بدون حساب',close)}
+  authScreen(false)}
+// شاشتين: دخول، وحساب جديد
+function authScreen(isNew,name){open_('me');box.className='auth'+(isNew?' new':'');
+  const wrap=el('div','',null,box,'wrap'),side=el('div','',null,wrap,'side'),pane=el('div','',null,wrap,'pane');
+  el('h1','قفزة السحاب',null,side);const hop=el('div','',null,side,'hop');for(let i=0;i<3;i++)el('i','',null,hop);
+  el('h2',isNew?'حساب جديد':'تسجيل الدخول',null,pane);
+  const make=(ph,type,auto)=>{const i=field(ph,type);i.autocomplete=auto;i.setAttribute('autocapitalize','none');pane.append(i);return i};
+  const u=make('اليوزر (إنجليزي)','text','username');u.maxLength=16;u.value=name||'';
+  const p=make('كلمة السر','password',isNew?'new-password':'current-password');
+  const p2=isNew?make('أعد كلمة السر','password','new-password'):null;
+  const lab=el('label','',null,pane),eye=el('input','',null,lab);eye.type='checkbox';lab.append('إظهار كلمة السر');
+  eye.onchange=()=>{for(const i of [p,p2])if(i)i.type=eye.checked?'text':'password'};
+  const n=el('p',isNew?'اليوزر من 3 إلى 16 حرف أو رقم، وكلمة السر 6 على الأقل':'',null,pane);
+  const go=async()=>{if(busy)return;if(p2&&p.value!==p2.value){n.textContent='كلمتين السر ما تطابقوا';return}
+    busy=true;n.textContent='لحظة...';try{await enter(u.value,p.value,isNew)}catch(e){ses=null;n.textContent=why(e)}busy=false};
+  el('button',isNew?'إنشاء الحساب':'دخول',go,pane,'main');
+  el('button',isNew?'عندي حساب، أبي أدخل':'ما عندي حساب، سوّ حساب جديد',()=>{if(!busy)authScreen(!isNew,u.value)},side,'swap');
+  el('button','العب بدون حساب',()=>{if(!busy)close()},side,'guest')}
 // طلبات الصداقة
 const drop=async(to,from)=>call(INBOX+to+'/from/'+from,{method:'DELETE',headers:await auth()});
 const send=async(to,type)=>call(INBOX+to+'/from/'+ses.user,await json({type:S(type)}));
