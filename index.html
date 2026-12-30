@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="26">
+<meta name="game-version" content="27">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -558,13 +558,15 @@ function step(dt){
 const EMOJI=['😂','👋','🔥','😭','👑'];let emo=0,emoN=0;
 function pop(g,t){const sp=label(t);sp.position.y=3.3;sp.scale.set(4,1,1);g.add(sp);setTimeout(()=>{g.remove(sp);sp.material.map.dispose();sp.material.dispose()},2500)}
 let room=null,net=null,raceStart=0,myFinish=0,prize=0,joining=false,lastSend=0,nick='';
-try{nick=localStorage.getItem('nick')||''}catch(e){}
+// الاسم بالأونلاين هو يوزر الحساب، والضيف بياخد رقم
+function myName(){try{const s=JSON.parse(localStorage.getItem('ses'));if(s&&s.user)return s.user;let g=localStorage.getItem('guest');if(!g){g='ضيف '+Math.floor(1000+Math.random()*9000);localStorage.setItem('guest',g)}return g}catch(e){return 'ضيف'}}
+nick=myName();
 const others=new Map();
 const nameBox=document.createElement('input');nameBox.placeholder='اكتب اسمك';nameBox.maxLength=12;nameBox.value=nick;
 nameBox.style.cssText='font:18px Tahoma,sans-serif;text-align:center;border:0;border-radius:10px;padding:8px;width:170px;user-select:text;-webkit-user-select:text;touch-action:auto';
 nameBox.oninput=()=>{nick=nameBox.value;try{localStorage.setItem('nick',nick)}catch(e){}};
 nameBox.onkeydown=nameBox.onkeyup=e=>e.stopPropagation();
-$('play').before(nameBox);
+
 const board=document.createElement('div');board.style.cssText='position:absolute;top:72px;left:10px;font-size:15px;white-space:pre;pointer-events:none;background:var(--paper);border-radius:10px;padding:4px 10px;display:none';$('hud').after(board);
 const BAD=new Set('كس كسمك كسامك كسختك شرموط شرموطه شراميط منيوك منيك نيك انيك انيكك ينيك متناك قحبه قحاب عرص معرص خول زب زبي طيز طيزك لوطي ديوث fuck fucking fucker shit bitch dick pussy asshole cunt porn sex nigger nigga slut whore motherfucker'.split(' '));
 const norm=w=>w.toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/(.)\1{2,}/g,'$1');
@@ -591,7 +593,7 @@ function syncPeers(){const seen=new Set(),rows=[];
   for(const q of net.peers()){const d=q.presence;if(q.sameTab||typeof d.n!=='string')continue;
     seen.add(q.peer);let o=others.get(q.peer);
     if(!o){o=avatar();others.set(q.peer,o);o.g.position.set(num(d.x),num(d.y),num(d.z))}
-    outfit(o,d);const n=d.n.slice(0,12);if(n!==o.name){if(o.tag)o.g.remove(o.tag);o.tag=label(n);o.g.add(o.tag);o.name=n}
+    outfit(o,d);const n=d.n.slice(0,16);if(n!==o.name){if(o.tag)o.g.remove(o.tag);o.tag=label(n);o.g.add(o.tag);o.name=n}
     const nx=num(d.x),ny=num(d.y),nz=num(d.z),ms=performance.now();
     if(!o.last){o.last=new THREE.Vector3(nx,ny,nz);o.vel=new THREE.Vector3();o.at=ms}
     if(o.last.x!==nx||o.last.y!==ny||o.last.z!==nz){const el=Math.max((ms-o.at)/1000,.08);o.vel.set(nx-o.last.x,ny-o.last.y,nz-o.last.z).divideScalar(el).clampLength(0,14);o.last.set(nx,ny,nz);o.at=ms}
@@ -605,7 +607,8 @@ function syncPeers(){const seen=new Set(),rows=[];
   if(myFinish&&won){$('info').hidden=false;$('info').textContent='🏆 لوحة الفوز\n'+rows.slice(0,8).map(line).join('\n')+(prize?'\nجائزتك ★ '+prize:'');$('info').style.whiteSpace='pre-line'}
   board.textContent=code+'\nمتصلين: '+rows.length+'/'+MAX+'\n'+rows.slice(0,5).map(line).join('\n');board.style.display='block'}
 function netTick(now){if(!net)return;
-  if(now-lastSend>100){lastSend=now;net.presence({t:myT,n:nick.slice(0,12)||'لاعب',x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),r:+hero.rotation.y.toFixed(2),c:body.material.color.getHex(),w:[wear.hat,wear.pet,wear.head,wear.leg],q:window.xCar&&xCar().on?1:riding?2:0,j:window.jn||0,s:cp+1,f:+myFinish.toFixed(1),it:world?myIt:0,m:emo,k:emoN,...(window.xOut?xOut():{})}).catch(()=>{});if(!overflow())syncPeers()}
+  nick=myName();
+  if(now-lastSend>100){lastSend=now;net.presence({t:myT,n:nick.slice(0,16)||'لاعب',x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),r:+hero.rotation.y.toFixed(2),c:body.material.color.getHex(),w:[wear.hat,wear.pet,wear.head,wear.leg],q:window.xCar&&xCar().on?1:riding?2:0,j:window.jn||0,s:cp+1,f:+myFinish.toFixed(1),it:world?myIt:0,m:emo,k:emoN,...(window.xOut?xOut():{})}).catch(()=>{});if(!overflow())syncPeers()}
   for(const o of others.values()){if(!o.last)continue;const goalPos=o.to.clone().addScaledVector(o.vel,Math.min((now-o.at)/1000,.25));
     if(o.g.position.distanceTo(goalPos)>8)o.g.position.copy(goalPos);else o.g.position.lerp(goalPos,.22);
     if(o.body){const moved=Math.hypot(o.g.position.x-(o.px??o.g.position.x),o.g.position.z-(o.pz??o.g.position.z));o.px=o.g.position.x;o.pz=o.g.position.z;
@@ -679,7 +682,7 @@ const dock=document.createElement('div');dock.id='dock';const tiles=document.cre
 const small=[...$('start').children].filter(e=>e.tagName==='BUTTON'&&e!==$('play'));
 small.forEach(b=>tiles.append(b));
 const how=btn('كيف ألعب؟',()=>{$('info').hidden=!$('info').hidden},dock);how.id='how';
-dock.prepend(nameBox,menu,online,tiles);
+dock.prepend(menu,online,tiles);
 const LOOK=[['بطيء',.6],['عادي',1],['سريع',1.6]];
 const pref=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:+v}catch(e){return d}},keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let low=pref('lowq',0),look=LOOK[pref('look',1)]?pref('look',1):1;
