@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="51">
+<meta name="game-version" content="53">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -1136,41 +1136,105 @@ let npcs=null,npcT=performance.now(),qNear=false;
 function mkNpc(name,color,hatId,petId,x,z){const o=avatar();outfit(o,{w:[hatId,petId,0,0]});o.m.color.setHex(color);const t=label('🤖 '+name);o.g.add(t);o.g.position.set(W+x,0,z);return Object.assign(o,{walk:0,say:0,kickAt:0,stuck:0})}
 function makeNpcs(){
   const q=mkNpc('صاحب المهمات',0xffc81e,3,0,4.5,6);const mark=label('❗');mark.position.y=3.7;q.g.add(mark);q.mark=mark;
-  const ballBot=mkNpc('لاعب الطابة',0x1fb6ff,1,0,30,-15);
+  const ballBot=mkNpc('لاعب الطابة',0x1fb6ff,1,0,18,-4.2);
   const walkers=[['سالم',0x35c46a,8,0,{r:6.6,a:0,v:.28}],['نور',0xff4fa0,15,0,{r:7.4,a:3,v:-.22}],
     ['كريم',0x8b6cff,11,0,{from:[1.4,13],to:[1.4,38],a:0,v:.14}],['ليلى',0xe02b3c,13,0,{from:[-12,1.4],to:[-38,1.4],a:2,v:.14}],
-    ['رامي',0x12b8a6,6,0,{from:[-1.4,-12],to:[-1.4,-40],a:4,v:.12}]].map(([n,c,h,p,path])=>Object.assign(mkNpc(n,c,h,p,0,0),{path}));
+    ['رامي',0x12b8a6,6,0,{from:[-1.4,-12],to:[-1.4,-40],a:4,v:.12}],
+    ['سارة',0xff8a1f,5,0,{from:[-1.4,14],to:[-1.4,36],a:2.5,v:.16}],['فهد',0x2f6bff,9,0,{from:[-13,-1.4],to:[-36,-1.4],a:5,v:.13}],
+    ['جود الصغيرة',0xffa6d5,2,0,{r:5.4,a:1.5,v:.42}]].map(([n,c,h,p,path])=>Object.assign(mkNpc(n,c,h,p,0,0),{path}));
+  walkers[walkers.length-1].g.scale.setScalar(.7);
   return{q,ballBot,walkers}}
-const LINES=['هلا والله! 👋','جربت المراجيح؟ 🎠','يوم حلو! ☀️','تلعب طابة؟ ⚽','دوّر عالنجوم ⭐'];
-const face=(o,dx,dz)=>{if(dx||dz)o.g.rotation.y=Math.atan2(-dx,-dz)};
-function pose(o,moving,wave,t){
-  o.arms.forEach((g,i)=>{const k=i?1:-1;if(wave&&i)g.rotation.set(0,0,2.5+Math.sin(t*9)*.35);else g.rotation.set(moving?Math.sin(t*9+i*Math.PI)*1.1:0,0,k*.25)});
-  o.feet.forEach((f,i)=>{f.visible=true;f.position.set(i?.2:-.2,.18+(moving?Math.max(0,Math.sin(t*9+i*Math.PI))*.25:0),moving?Math.sin(t*9+i*Math.PI)*.22:0)});
-  o.body.position.set(0,1+(moving?Math.abs(Math.sin(t*9))*.1:Math.sin(t*2.5)*.04),0);o.car.visible=o.board.visible=false}
+const LINES=['هلا والله! 👋','جربت المراجيح؟ 🎠','يوم حلو! ☀️','تلعب طابة؟ ⚽','دوّر عالنجوم ⭐','منوّر يا بطل! ✨','شكلك كشخة اليوم 😎','تسابقني؟ 🏃','صاحب المهمات يدورك 📋','ما شاء الله عليك 🔥','وين رايح؟ 🤔','خلنا نرقص! 💃'];
+const BYE=['مع السلامة! 👋','نشوفك! 😄','لا تطوّل علينا 🙌'];
+const pick=(o,a)=>{let i;do{i=Math.random()*a.length|0}while(a.length>1&&a[i]===o.last);return o.last=a[i]};
+// لف ناعم بدل النقزة
+const face=(o,dx,dz)=>{if(dx||dz){const r=o.g.rotation,d=Math.atan2(-dx,-dz)-r.y;r.y+=Math.atan2(Math.sin(d),Math.cos(d))*.14}};
+function pose(o,moving,mood,t){
+  const p=o.g.position,m=Math.hypot(p.x-(o.px??p.x),p.z-(o.pz??p.z));o.px=p.x;o.pz=p.z;o.ph=(o.ph||0)+Math.min(m*5,.4);
+  const s=o.ph,dance=mood==='dance',cheer=mood==='cheer',wave=mood===true||mood==='wave';
+  o.arms.forEach((g,i)=>{const k=i?1:-1;
+    if(cheer)g.rotation.set(0,0,k*(2.6+Math.sin(t*14)*.25));
+    else if(dance)g.rotation.set(0,0,k*(1.4+Math.sin(t*7+i*Math.PI)*1.1));
+    else if(wave&&i)g.rotation.set(0,0,2.5+Math.sin(t*9)*.35);
+    else g.rotation.set(moving?Math.sin(s+i*Math.PI)*.9:Math.sin(t*2+i)*.06,0,k*.25)});
+  o.feet.forEach((f,i)=>{const a=s+i*Math.PI,st=dance?Math.max(0,Math.sin(t*7+i*Math.PI))*.22:moving?Math.max(0,Math.sin(a))*.25:0;
+    f.visible=true;f.position.set(i?.2:-.2,.18+st,moving?Math.cos(a)*.22:0)});
+  o.body.position.set(dance?Math.sin(t*3.5)*.12:0,1+(dance?Math.abs(Math.sin(t*7))*.14:moving?Math.abs(Math.sin(s))*.09:Math.sin(t*2.5)*.04),0);
+  p.y=cheer?Math.abs(Math.sin(t*8))*.55:0;o.car.visible=o.board.visible=false}
 function npcTick(){const now=performance.now(),dt=Math.min((now-npcT)/1000,.05),t=now/1000;npcT=now;
-  const on=world&&playing;if(!on){if(npcs)[npcs.q,npcs.ballBot,...npcs.walkers].forEach(o=>o.g.visible=false);qNear=false;return}
+  const on=world&&playing;if(!on){closeAsk();bs='idle';moodEnd=0;if(npcs)[npcs.q,npcs.ballBot,...npcs.walkers].forEach(o=>o.g.visible=false);qNear=false;return}
   npcs=npcs||makeNpcs();const {q,ballBot:b,walkers}=npcs;[q,b,...walkers].forEach(o=>o.g.visible=true);
   const dist=o=>Math.hypot(P.x-o.g.position.x,P.z-o.g.position.z);
   // صاحب المهمات: تقرب منه تنفتح المهمات، تبعد تتسكر
   const d=dist(q),close=d<(qNear?4.5:3)&&P.y<2&&!ride;if(d<9)face(q,P.x-q.g.position.x,P.z-q.g.position.z);
   if(close&&!qNear){panel.style.display='block';pop(q.g,'هاي مهماتك! 📋');beep(660,.12)}if(!close&&qNear)panel.style.display='none';qNear=close;
-  q.mark.position.y=3.7+Math.sin(t*4)*.15;pose(q,false,d<9&&!close,t);
-  // المشاة: يوقفوا ويلوحولك لما تقرب
-  walkers.forEach((o,n)=>{const w=o.path,near=dist(o)<3&&P.y<2;let x,z;
-    if(near){face(o,P.x-o.g.position.x,P.z-o.g.position.z);if(now>o.say){o.say=now+9000;pop(o.g,LINES[(n+(now/9000|0))%LINES.length])}}
-    else{w.a+=w.v*dt;if(w.r){x=W+Math.cos(w.a)*w.r;z=Math.sin(w.a)*w.r}else{const k=(1-Math.cos(w.a))/2;x=W+w.from[0]+(w.to[0]-w.from[0])*k;z=w.from[1]+(w.to[1]-w.from[1])*k}
-      face(o,x-o.g.position.x,z-o.g.position.z);o.g.position.set(x,0,z)}
-    pose(o,!near,near,t+n)});
-  // لاعب الطابة: يهاجم المرمى اليسار، ويترك الطابة إذا في لاعبين حقيقيين حتى ما تخرب المزامنة
-  const p=b.g.position,playingBall=!others.size&&Math.hypot(P.x-W-24,P.z+15)<22;let tx=W+30,tz=-15;
-  if(playingBall){const bx=ball.position.x,bz=ball.position.z;let gx=W+11-bx,gz=-15-bz;const l=Math.hypot(gx,gz)||1;gx/=l;gz/=l;
-    const sx=bx-gx*1.3,sz=bz-gz*1.3,behind=(bx-p.x)*gx+(bz-p.z)*gz>.4,inside=sx>W+12.3&&sx<W+35.7&&sz>-23.6&&sz<-6.4;
-    b.stuck=Math.hypot(bx-p.x,bz-p.z)<2.5?b.stuck+dt:0;
-    if(behind||!inside||b.stuck>2){tx=bx;tz=bz}else{tx=sx;tz=sz}
-    if(now>b.kickAt&&Math.hypot(bx-p.x,bz-p.z)<1.15){b.kickAt=now+900;b.stuck=0;const a=Math.atan2(gz,gx)+(Math.random()-.5)*.8;bv.set(Math.cos(a)*9,0,Math.sin(a)*9);kick.me=false;beep(180,.08)}}
-  const dx=tx-p.x,dz=tz-p.z,l=Math.hypot(dx,dz),moving=l>.3;
-  if(moving){const m=Math.min(l,4.6*dt);p.x+=dx/l*m;p.z+=dz/l*m;face(b,dx,dz)}
-  pose(b,moving,!moving&&dist(b)<5,t)}
+  q.mark.position.y=3.7+Math.sin(t*4)*.15;pose(q,false,d<9&&!close&&t%5<1.8,t);
+  // المشاة: يمشون، يرتاحون ويرقصون، يسلمون عليك ويفرحون إذا نطيت جنبهم
+  walkers.forEach((o,n)=>{const w=o.path,p=o.g.position,dd=dist(o),near=dd<(o.near?4:3)&&P.y<3;
+    const rest=!near&&(t+n*6.5)%26<4;
+    if(!near&&!rest)w.a+=w.v*dt;
+    let x,z;if(w.r){x=W+Math.cos(w.a)*w.r;z=Math.sin(w.a)*w.r}else{const k=(1-Math.cos(w.a))/2;x=W+w.from[0]+(w.to[0]-w.from[0])*k;z=w.from[1]+(w.to[1]-w.from[1])*k}
+    if(!o.init){p.set(x,0,z);o.init=true}
+    if(near){
+      if(!o.near){o.hi=t;if(now>o.say){o.say=now+7000;pop(o.g,pick(o,LINES))}}
+      else if(now>o.say){o.say=now+7000;pop(o.g,pick(o,LINES))}
+      face(o,P.x-p.x,P.z-p.z);
+      // يوسّع لك الطريق
+      if(dd<1.2&&dd>.01){p.x-=(P.x-p.x)/dd*dt*3;p.z-=(P.z-p.z)/dd*dt*3}
+    }else{
+      if(o.near&&now>o.say-4000){o.say=now+5000;pop(o.g,pick(o,BYE))}
+      const dx=x-p.x,dz=z-p.z,l=Math.hypot(dx,dz);
+      if(l>.01){const m=Math.min(l,3*dt);p.x+=dx/l*m;p.z+=dz/l*m;face(o,dx,dz)}}
+    o.near=near;
+    const moving=!near&&!rest,mood=near?(P.y>.8?'cheer':t-o.hi<2.2?'wave':''):rest?'dance':'';
+    pose(o,moving,mood,t+n)});
+  botTick(b,dist(b),dt,t,now)}
+// لاعب الطابة: ينتظر بره الملعب ويسألك تلعب
+const DIFF={'😊 سهل':[3.2,7,1.6,1400],'😐 وسط':[4.6,9,.8,900],'🔥 صعب':[6.4,12,.2,600]};
+let bs='idle',lv=null,base=[0,0],seenS=[0,0],moodEnd=0,mood='',askBox=null,juggle=null;
+const HOME=[18,-4.2];
+function ask(title,opts){closeAsk();askBox=el('div',$('game'),'','position:absolute;z-index:5;top:56px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;background:var(--paper);color:var(--ink);border:3px solid #ffd84d;border-radius:18px;padding:10px 14px');
+  el('div',askBox,title,'font:20px Lalezar,Tahoma;margin-bottom:4px');for(const [n,f] of opts)btn(n,()=>{closeAsk();f()},askBox)}
+function closeAsk(){if(askBox){askBox.remove();askBox=null}}
+const react=(m,t,sec)=>{mood=m;moodEnd=t+sec};
+function startMatch(b,name){lv=DIFF[name];bs='play';base=[fbS[0],fbS[1]];seenS=[fbS[0],fbS[1]];ball.position.set(W+24,.6,-15);bv.set(0,0,0);pop(b.g,'يلا! أول واحد يجيب ٣ 🔥');say('⚽ أنت تسجّل بالمرمى اليمين');beep(880,.2)}
+function endMatch(b,text){bs='back';closeAsk();if(text)pop(b.g,text)}
+function botTick(b,d,dt,t,now){
+  const p=b.g.position,busy=others.size>0;
+  if(!juggle){juggle=new THREE.Mesh(new THREE.IcosahedronGeometry(.28,1),new THREE.MeshLambertMaterial({color:0xffffff}));b.g.add(juggle)}
+  if(bs==='idle'&&d<3.5&&P.y<2&&!ride){
+    if(busy){bs='said';pop(b.g,'العب مع ربعك، وأنا أشجّع! 📣')}
+    else{bs='ask';pop(b.g,'تلعب؟ ⚽');beep(660,.12);
+      ask('تلعب طابة؟ ⚽',[['إي 👍',()=>ask('اختر الصعوبة',Object.keys(DIFF).map(n=>[n,()=>startMatch(b,n)]))],['لا 👋',()=>{bs='said';pop(b.g,'على راحتك! 😄')}]])}}
+  if((bs==='ask'||bs==='said')&&d>6){bs='idle';closeAsk()}
+  let tx=W+HOME[0],tz=HOME[1],spd=3.5;
+  if(bs==='play'){
+    const bx=ball.position.x,bz=ball.position.z;
+    if(busy||Math.hypot(P.x-W-24,P.z+15)>22)endMatch(b,'نكمل بعدين 👋');
+    else{
+      if(fbS[1]>seenS[1]){react('cheer',t,2.2);pop(b.g,'قووول! 😎')}
+      if(fbS[0]>seenS[0]){react('sad',t,2.2);pop(b.g,'أوووف! كفو 👏')}
+      seenS=[fbS[0],fbS[1]];
+      const me=fbS[0]-base[0],him=fbS[1]-base[1];
+      if(me>=3){endMatch(b,'مبروك، غلبتني! 🏆');say('🏆 فزت '+me+' - '+him);burst(0xffd84d,80)}
+      else if(him>=3){endMatch(b,'فزت عليك! مرة ثانية؟ 😜');say('خسرت '+me+' - '+him);react('dance',t,3)}
+      let gx=W+11-bx,gz=-15-bz;const l=Math.hypot(gx,gz)||1;gx/=l;gz/=l;
+      const sx=bx-gx*1.3,sz=bz-gz*1.3,behind=(bx-p.x)*gx+(bz-p.z)*gz>.4,inside=sx>W+12.3&&sx<W+35.7&&sz>-23.6&&sz<-6.4;
+      b.stuck=Math.hypot(bx-p.x,bz-p.z)<2.5?b.stuck+dt:0;
+      if(behind||!inside||b.stuck>2){tx=bx;tz=bz}else{tx=sx;tz=sz}
+      spd=lv[0];
+      if(bs==='play'&&t>moodEnd&&now>b.kickAt&&Math.hypot(bx-p.x,bz-p.z)<1.15){b.kickAt=now+lv[3];b.kickT=t;b.stuck=0;const a=Math.atan2(gz,gx)+(Math.random()-.5)*lv[2];bv.set(Math.cos(a)*lv[1],0,Math.sin(a)*lv[1]);kick.me=false;beep(180,.08)}}}
+  const dx=tx-p.x,dz=tz-p.z,l=Math.hypot(dx,dz),stop=t<moodEnd,moving=!stop&&l>.3;
+  if(moving){const m=Math.min(l,spd*dt);p.x+=dx/l*m;p.z+=dz/l*m;face(b,dx,dz)}else if(bs!=='play')face(b,P.x-p.x,P.z-p.z);
+  if(bs==='back'&&l<=.3)bs=d<6?'said':'idle';
+  const waiting=!moving&&(bs==='idle'||bs==='said');
+  pose(b,moving,stop?mood:bs==='ask'?'wave':'',t);
+  b.body.rotation.x=stop&&mood==='sad'?-.35:moving&&bs==='play'?-.18:0;
+  // تنطيط الكورة وهو ينتظر
+  juggle.visible=waiting;
+  if(waiting){const h=Math.abs(Math.sin(t*4));juggle.position.set(.2,.45+h*1.1,-.55);juggle.rotation.x+=dt*6;b.feet[1].position.set(.2,.18+(1-h)*.35,-.3*(1-h))}
+  // حركة الشوتة
+  const k=(t-(b.kickT??-9))/.35;if(k>=0&&k<1){const a=Math.sin(k*Math.PI);b.feet[1].position.set(.2,.18+a*.45,-a*.7);b.arms[0].rotation.x=a}}
 const tick1=worldTick;worldTick=()=>{tick1();npcTick()};
 })();
 
