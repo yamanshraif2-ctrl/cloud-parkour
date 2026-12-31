@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="78">
+<meta name="game-version" content="79">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -1648,10 +1648,15 @@ async function watchBan(){if(!ses||ses.user===OWNER||watching||document.hidden)r
   if(blocked){if(r===null)unban();else if(r&&r.until!==blocked.until){blocked.until=r.until;ls.setItem('ban',JSON.stringify(blocked))}}
   else if(r&&ses){block(r,false);location.reload()}}
 let asked='';
+// يمنع الأسماء المتشابهة: ahla و ahla_ و ah1a
+const plain=x=>x.replace(/_/g,'').replace(/0/g,'o').replace(/1/g,'l').replace(/5/g,'s');
+async function lookalike(user){const key=plain(user);let names=[];try{names=(await allUsers()).map(u=>u[0])}catch(e){}
+  return [OWNER,...VERIFIED,...names].some(x=>x!==user&&plain(String(x))===key)}
 async function enter(user,pass,isNew){user=user.trim().toLowerCase();
   if(!/^[a-z0-9_]{3,16}$/.test(user))throw Error('BAD_USER');if(pass.length<6)throw Error('WEAK_PASSWORD');
   const j=await call('https://identitytoolkit.googleapis.com/v1/accounts:'+(isNew?'signUp':'signInWithPassword')+'?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:user+'@cloudjump.game',password:pass,returnSecureToken:true})});
   ses={uid:j.localId,refresh:j.refreshToken,user};idToken=j.idToken;expires=Date.now()+3000000;
+  if(isNew&&await lookalike(user)){try{await call('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken})})}catch(e){}idToken='';expires=0;throw Error('EMAIL_EXISTS')}
   const info=isNew?null:await banned(user);if(info&&user!==OWNER){block(info,true);banScreen();return}
   const cloud=isNew?null:await pull();if(cloud){const guest=+ls.getItem('cp')||+ls.getItem('wallet')||(ls.getItem('owned')||'[]')!=='[]';if(guest&&asked!==user){asked=user;throw Error('ASK')}restore(cloud);ls.setItem('ses',JSON.stringify(ses))}
   else{window.frozen=true;KEYS.concat('synced','run').forEach(k=>ls.removeItem(k));ls.setItem('ses',JSON.stringify(ses));try{await push()}catch(e){}}
