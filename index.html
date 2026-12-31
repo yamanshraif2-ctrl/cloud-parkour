@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="69">
+<meta name="game-version" content="71">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -127,38 +127,54 @@ button:active{transform:translateY(3px)}
 #wbar button{pointer-events:auto;margin:0!important;border-radius:30px!important;padding:5px 16px!important;font-size:16px!important;background:#141a3cd0!important;color:#fff!important;border:2px solid #ffd84d!important}
 #emo{gap:5px!important;bottom:10px!important}#emo button{width:36px!important;height:36px!important;font-size:17px!important}
 #game.world #board,#game.world #time{display:none!important}
-#shop .store{position:fixed;inset:0;display:flex;gap:10px;padding:10px;box-sizing:border-box;overflow:hidden;background:radial-gradient(circle at 80% 10%,#6d4bd8,#2a3270 45%,#12163a)}
+#shop .store{--glow:#8b6cff;position:fixed;inset:0;display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"head head head" "tabs side tools" "tabs side cards";gap:8px;padding:8px;box-sizing:border-box;overflow:hidden;background:radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--glow) 45%,transparent),transparent 55%),linear-gradient(160deg,#151a45,#080a1f 70%)}
 #game #shop .store button{font-family:Lalezar,Tahoma,sans-serif;width:auto;margin:0;cursor:pointer}
-#shop .side{width:min(250px,34%);display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;background:#ffffff14;border:2px solid #ffffff26;border-radius:22px;padding:8px}
-#shop .head{display:flex;justify-content:space-between;align-items:center;width:100%}
-#shop .title{font-size:24px;font-weight:400;color:#ffd84d;text-shadow:0 3px 0 #0006}
-#game #shop .store .x{width:36px;height:36px;padding:0;border-radius:50%!important;background:#ff5d73;color:#fff!important}
+#shop .head{grid-area:head;display:flex;align-items:center;gap:8px}
+#shop .title{flex:1;font-weight:400;font-size:26px;text-align:start;background:linear-gradient(#fff7b0,#ffb21f);-webkit-background-clip:text;background-clip:text;color:transparent}
+#shop .coins{font-size:19px;padding:2px 16px;border-radius:999px;background:linear-gradient(#2a1c00,#000);border:2px solid #ffd84d;color:#ffd84d;box-shadow:0 0 14px #ffd84d66}
+#game #shop .store .x,#game #shop .store .dice{width:38px;height:38px;padding:0;border-radius:12px!important;color:#fff!important;font-size:18px!important}
+#game #shop .store .x{background:linear-gradient(#ff7a8a,#e0324c);box-shadow:0 3px 0 #8f1730}
+#game #shop .store .dice{background:linear-gradient(#a78bff,#6d46e0);box-shadow:0 3px 0 #3d2391}
+#shop .side{grid-area:side;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:0;min-width:0}
 #shop .stage{position:relative;flex:1;min-height:0;width:100%;display:flex;justify-content:center;align-items:center}
-#shop .view{position:relative;height:100%!important;width:auto!important;max-width:100%;aspect-ratio:1}
-#shop .rays{position:absolute;height:100%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#fff2 0 12deg,#fff0 12deg 30deg);-webkit-mask:radial-gradient(#000,#0000 70%);animation:spin 14s linear infinite}
-#shop .coins{background:#0006;border:2px solid #ffd84d;color:#ffd84d;border-radius:30px;padding:1px 14px;font-size:18px}
-#shop .label{font-size:16px}
-#game #shop .store .buy{width:100%;padding:8px;font-size:20px!important;background:linear-gradient(#fff27a,#ffb21f);border:3px solid #fff!important;border-radius:999px!important;box-shadow:0 5px 0 #b45309;animation:pulse 1.2s ease-in-out infinite}
-#game #shop .store .buy:disabled{filter:grayscale(.8);opacity:.7;animation:none}
-#shop .main{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
-#shop .tabs{display:flex;gap:6px}
-#game #shop .store .tabs button{flex:1;padding:7px 2px;background:#ffffff1f;color:#fff!important;box-shadow:none}
-#game #shop .store .tabs button.sel{background:#ffb000;color:#1d2350!important;box-shadow:0 4px 0 #b45309}
-#shop .cards{flex:1;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));grid-auto-rows:max-content;gap:8px;padding:4px 2px 12px}
-#game #shop .store .item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;background:linear-gradient(#fff 35%,var(--r));border:4px solid var(--r)!important;box-shadow:0 4px 0 #0006}
-#shop .item img{width:100%;max-width:88px;aspect-ratio:1}
-#game #shop .store .item.on{border-color:#2fd06f!important;box-shadow:0 0 0 3px #2fd06f66,0 0 16px #2fd06f}
-#game #shop .store .item.pick{border-color:#fff!important;box-shadow:0 0 0 3px #ffd84d,0 0 18px #ffd84d;transform:scale(1.04)}
-#shop .item.poor img{filter:grayscale(.6);opacity:.75}
-#shop .tag{background:#1d2350;color:#ffd84d;border-radius:20px;padding:1px 10px;font-size:14px}
-#shop .tag.have{background:#2fd06f;color:#1d2350}
+#shop .view{position:relative;height:100%!important;width:auto!important;max-width:100%;aspect-ratio:1;touch-action:none;cursor:grab}
+#shop .rays{position:absolute;height:130%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--glow) 40%,transparent) 0 10deg,transparent 10deg 30deg);-webkit-mask:radial-gradient(#000,#0000 68%);mask:radial-gradient(#000,#0000 68%);animation:spin 18s linear infinite}
+#shop .label{display:flex;gap:8px;align-items:center;font-size:19px;color:#fff}
+#shop .label em{font-style:normal;font-size:13px;padding:0 10px;border-radius:999px;background:var(--glow);color:#0b0e27}
+#game #shop .store .buy{width:100%;max-width:300px;flex-shrink:0;padding:7px;font-size:20px!important;color:#3d1f00!important;background:linear-gradient(#fff27a,#ffb21f 55%,#ff8a00);border:3px solid #fff!important;border-radius:999px!important;box-shadow:0 5px 0 #a34f00,0 0 22px #ffb21f88;animation:pulse 1.2s ease-in-out infinite}
+#game #shop .store .buy:disabled{background:#ffffff1f;color:#fff!important;border-color:#ffffff40!important;box-shadow:none;animation:none}
+#shop .need{display:block;width:70%;max-width:240px;height:7px;flex-shrink:0;border-radius:7px;background:#0009;overflow:hidden}
+#shop .need b,#shop .progress b{display:block;height:100%;background:linear-gradient(to left,#2fd06f,#ffd84d)}
+#shop .tabs{grid-area:tabs;display:flex;flex-direction:column;gap:5px;min-height:0;overflow-y:auto;touch-action:pan-y}
+#game #shop .store .tabs button{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;min-width:0;padding:3px 1px;font-size:12px!important;background:#ffffff12;color:#b9bce8!important;border-radius:14px!important;box-shadow:none}
+#game #shop .store .tabs button.sel{background:linear-gradient(160deg,#8b5cf6,#db2777);color:#fff!important;box-shadow:0 0 16px #c04bd0aa}
+#shop .tabs i{font-style:normal;font-size:19px}
+#shop .tools{grid-area:tools;display:flex;align-items:center;gap:5px;min-width:0}
+#game #shop .store .filter{padding:3px 9px;font-size:13px!important;background:#ffffff14;color:#fff!important;border-radius:999px!important;box-shadow:none}
+#game #shop .store .filter.sel{background:#2fd06f;color:#08210f!important}
+#shop .progress{flex:1;min-width:0;font-size:12px;text-align:center}
+#shop .progress i{display:block;height:6px;border-radius:6px;background:#fff2;overflow:hidden}
+#shop .cards{grid-area:cards;min-height:0;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));grid-auto-rows:max-content;gap:9px;padding:5px 4px 14px}
+#game #shop .store .item{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 3px 6px;color:#fff!important;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--r) 65%,transparent),#141838 75%);border:2px solid color-mix(in srgb,var(--r) 80%,#fff)!important;box-shadow:0 4px 0 #0008}
+#shop .item img{width:100%;max-width:90px;aspect-ratio:1;filter:drop-shadow(0 4px 4px #0008)}
+#shop .item .name{font-size:14px;line-height:1.2}
+#game #shop .store .item.on{border-color:#2fd06f!important;box-shadow:0 0 0 2px #2fd06f,0 0 16px #2fd06f}
+#game #shop .store .item.pick{border-color:#fff!important;box-shadow:0 0 0 2px #ffd84d,0 0 20px #ffd84d;transform:translateY(-3px) scale(1.04)}
+#shop .item.poor img{filter:grayscale(.75) drop-shadow(0 4px 4px #0008);opacity:.75}
+#shop .tag{background:#000a;color:#ffd84d;border-radius:20px;padding:0 9px;font-size:13px}
+#shop .tag.have{background:#2fd06f;color:#08210f}
 #shop .enter .item{animation:rise .3s ease-out backwards}
-#shop .conf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;z-index:3;pointer-events:none;animation:fall 1.5s ease-in forwards}
+#shop .conf{position:fixed;top:-12px;width:9px;height:14px;border-radius:2px;z-index:8;pointer-events:none;animation:fall 1.5s ease-in forwards}
+#shop .win{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle,color-mix(in srgb,var(--glow) 60%,#000) 0,#05061bf2 70%);color:#fff;font-size:24px}
+#shop .win img{width:min(220px,45vh);aspect-ratio:1;animation:zoom .6s ease-out}
+#shop .win b{font-weight:400;font-size:36px;color:#ffd84d;animation:zoom .6s ease-out}
+#shop .empty{grid-column:1/-1;padding:30px 8px;font-size:18px}
 @keyframes spin{to{transform:rotate(1turn)}}
-@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.85)}}
-@keyframes pulse{50%{filter:brightness(1.14)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.8)}}
+@keyframes pulse{50%{filter:brightness(1.15)}}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(600deg)}}
-@media (orientation:portrait){#shop .store{flex-direction:column}#shop .side{width:auto;height:44%}}
+@keyframes zoom{from{opacity:0;transform:scale(.2) rotate(-12deg)}70%{transform:scale(1.12)}}
+@media (orientation:portrait){#shop .store{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 42% auto auto minmax(0,1fr);grid-template-areas:"head" "side" "tabs" "tools" "cards"}#shop .tabs{flex-direction:row;overflow:visible}#game #shop .store .tabs button{flex:1}}
 </style>
 </head>
 <body>
@@ -476,47 +492,63 @@ let tab='color',inv=false;
 // قسم الراس والرجل مخفي إلا لمن يملكه
 const visTab=k=>true;
 // معاينة حية للشخصية داخل المتجر
-const PR=new THREE.WebGLRenderer({antialias:true,alpha:true});PR.setPixelRatio(Math.min(devicePixelRatio,2));PR.setSize(240,240);PR.domElement.className='view';
+const PR=new THREE.WebGLRenderer({antialias:true,alpha:true});PR.setPixelRatio(Math.min(devicePixelRatio,2));PR.setSize(360,360);PR.domElement.className='view';
 const ps=new THREE.Scene(),pc=new THREE.PerspectiveCamera(40,1,.1,20);pc.position.set(0,2.1,5);pc.lookAt(0,.95,0);
 ps.add(new THREE.HemisphereLight(0xffffff,0x6677aa,1.1));
-const stand=new THREE.Mesh(new THREE.CylinderGeometry(1,1.15,.22,32),new THREE.MeshLambertMaterial({color:0xffd84d,emissive:0x443300}));stand.position.y=-.1;ps.add(stand);
+const stand=new THREE.Mesh(new THREE.CylinderGeometry(1,1.2,.26,48),new THREE.MeshLambertMaterial({color:0x2b2f6b,emissive:0x11143a}));stand.position.y=-.12;ps.add(stand);
+const glowMat=new THREE.MeshBasicMaterial({color:0x8b6cff});
+const rings=[[1.02,.04,.02],[1.22,.025,-.24]].map(([r,t,y])=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,t,8,64),glowMat);m.rotation.x=Math.PI/2;m.position.y=y;ps.add(m);return m});
+const motes=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(Array.from({length:40},(_,i)=>{const a=i*2.4,r=.9+(i%5)*.15;return[Math.cos(a)*r,(i%13)*.2,Math.sin(a)*r]}).flat(),3)),new THREE.PointsMaterial({color:0xffffff,size:.06,transparent:true,opacity:.8}));ps.add(motes);
 let doll=null,pick=null,joy=0,running=false,fresh=true;
 function tryOn(){if(doll){ps.remove(doll);free(doll,false)}const old=wear;if(pick!==null)wear={...wear,[tab]:pick};dress();doll=model();
   const tr=wear.trail;if(tr)for(let n=0;n<14;n++){const m=new THREE.Mesh(bitGeo,new THREE.MeshBasicMaterial({color:items.trail[1][tr][2]??new THREE.Color().setHSL(n/14,1,.55)}));m.userData.n=n;doll.add(m)}
   ps.add(doll);wear=old;dress()}
 function preview(now){if(shop.style.display!=='block'||!PR.domElement.isConnected){running=false;return}
   const s=now/1000;joy=Math.max(0,joy-.018);
-  if(doll){doll.rotation.y=Math.PI+s*.9+joy*joy*12;doll.position.y=Math.abs(Math.sin(joy*9))*.45+Math.sin(s*2.4)*.03;
+  if(doll){if(dragX===null)spinA+=.012;doll.rotation.y=spinA+joy*joy*12;doll.position.y=Math.abs(Math.sin(joy*9))*.45+Math.sin(s*2.4)*.03;
     for(const m of doll.children)if(m.userData.n!==undefined){const n=m.userData.n,k=(s*.8+n/14)%1;m.position.set(Math.sin(n*2.4)*.35,.25+k*1.3,.45+k*.9);m.scale.setScalar(1.6*(1-k));m.rotation.set(s*3+n,s*2,0)}}
-  PR.render(ps,pc);requestAnimationFrame(preview)}
+  motes.rotation.y=s*.4;motes.position.y=Math.sin(s)*.15;rings[0].scale.setScalar(1+Math.sin(s*3)*.02);PR.render(ps,pc);requestAnimationFrame(preview)}
 function confetti(host){for(let i=0;i<46;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360},95%,60%);animation-delay:${Math.random()*.25}s;--dx:${Math.random()*120-60}px`;host.append(c);setTimeout(()=>c.remove(),1900)}}
 const rare=p=>p<0?['أسطوري','#ffd23f']:p>=100?['ملحمي','#c77dff']:p>=50?['نادر','#38bdf8']:['عادي','#9fb0d8'];
+let shopF='all',sure=null,spinA=Math.PI,dragX=null;
+PR.domElement.onpointerdown=e=>{dragX=e.clientX;PR.domElement.setPointerCapture(e.pointerId)};
+PR.domElement.onpointermove=e=>{if(dragX!==null){spinA+=(e.clientX-dragX)*.015;dragX=e.clientX}};
+PR.domElement.onpointerup=PR.domElement.onpointercancel=()=>dragX=null;
 function draw(){const old=shop.querySelector('.cards'),y=old?old.scrollTop:0;shop.textContent='';
   const el=(tag,cls,text,parent)=>{const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;parent.append(e);return e};
-  const root=el('div','store'+(fresh?' enter':''),'',shop),side=el('div','side','',root),main=el('div','main','',root);
-  const head=el('div','head','',side),x=el('button','x','✕',head);x.onclick=()=>{shop.style.display='none';fresh=true;pick=null;playing=paused};
-  el('b','title',inv?'🎒 مخزوني':'🛒 المتجر',head);
+  const root=el('div','store'+(fresh?' enter':''),'',shop),side=el('div','side','',root);
+  const head=el('div','head','',side),x=el('button','x','✕',head);x.onclick=()=>{shop.style.display='none';fresh=true;pick=null;sure=null;playing=paused};
+  const dice=el('button','dice','🎲',head);dice.title='لبس عشوائي';dice.onclick=()=>{for(const k in items){if(k==='head'||k==='leg')continue;const have=items[k][1].map((_,i)=>i).filter(i=>!items[k][1][i][1]||owned.includes(k+i));wear[k]=have[Math.random()*have.length|0]}put('wear',wear);dress();pick=null;sure=null;joy=1;beep(880,.12);draw()};
+  el('b','title',inv?'🎒 مخزوني':'🛒 المتجر',head);el('span','coins','★ '+wallet,head);head.append(dice,x);root.prepend(head);
   const stage=el('div','stage','',side);el('i','rays','',stage);stage.append(PR.domElement);
-  el('span','coins','★ '+wallet,side);
-  const tabs=el('div','tabs','',main),icon={color:'🎨',hat:'🎩',trail:'✨',pet:'🐾',head:'👻',leg:'🦴'};
-  for(const k in items){if(!visTab(k))continue;const t=el('button',k===tab?'sel':'',icon[k]+' '+items[k][0],tabs);t.onclick=()=>{tab=k;pick=null;fresh=true;beep(520,.06);draw()}}
+  const tabs=el('div','tabs','',root),icon={color:'🎨',hat:'🎩',trail:'✨',pet:'🐾',head:'👻',leg:'🦴'};
+  for(const k in items){if(!visTab(k))continue;const t=el('button',k===tab?'sel':'','',tabs);el('i','',icon[k],t);el('span','',items[k][0],t);t.onclick=()=>{tab=k;pick=null;sure=null;fresh=true;beep(520,.06);draw()}}
   const key=tab,info=i=>{const [name,price]=items[key][1][i],has=!price||owned.includes(key+i);return{name,price,has,on:wear[key]===i}};
-  const grid=el('div','cards','',main);let shown=0;
-  items[key][1].forEach((_,i)=>{const {name,price,has,on}=info(i);if(inv&&!has)return;const [rn,rc]=rare(price);
+  const all=items[key][1].map((_,i)=>i),mine=all.filter(i=>info(i).has).length;
+  const tools=el('div','tools','',root);
+  if(!inv)for(const [f,t] of [['all','الكل'],['mine','عندي'],['can','أقدر أشتري']]){const b=el('button','filter'+(shopF===f?' sel':''),t,tools);b.onclick=()=>{shopF=f;pick=null;sure=null;fresh=true;draw()}}
+  const pg=el('div','progress','مجموعتك '+mine+'/'+all.length,tools);el('b','','',el('i','','',pg)).style.width=mine/all.length*100+'%';
+  const rankOf=i=>{const v=info(i);return v.has?-1:v.price<0?1e12:v.price};
+  const list=all.sort((a,b)=>rankOf(a)-rankOf(b)||a-b).filter(i=>{const v=info(i);return inv||shopF==='mine'?v.has:shopF==='can'?!v.has&&v.price>0&&wallet>=v.price:true});
+  const grid=el('div','cards','',root);let shown=0;
+  if(!list.length)el('div','empty','ما في شي هون، اجمع نجوم أكتر ⭐',grid);
+  list.forEach(i=>{const {name,price,has,on}=info(i);const [rn,rc]=rare(price);
     const c=el('button','item'+(on?' on':'')+(pick===i?' pick':'')+(!has&&(price<0||wallet<price)?' poor':''),'',grid);c.style.setProperty('--r',rc);c.style.animationDelay=Math.min(shown++*30,450)+'ms';
     const im=new Image();im.src=thumb(key,i);im.alt='';c.append(im);el('span','name',name,c);
     el('span','tag'+(has?' have':''),on?'✓ لابسه':has?'عندك':price===-2?'🎟️ بكود':price<0?'🎁 يوم 7':'★ '+price,c);
     {const L=!has&&price>0&&window.limInfo&&limInfo(key+i);if(L){const g=c.querySelector('.tag');g.dataset.lim=key+i;g.textContent='★ '+price+' · '+L.text}}
-    c.onclick=()=>{if(has){wear[key]=i;put('wear',wear);dress();pick=null;joy=.5;beep(700,.08)}else{pick=i;beep(520,.06)}draw()}});
+    c.onclick=()=>{sure=null;if(has){wear[key]=i;put('wear',wear);dress();pick=null;joy=.5;beep(700,.08)}else{pick=i;beep(520,.06)}draw()}});
   grid.scrollTop=y;
-  const sel=pick??wear[key],s=info(sel),[rn,rc]=rare(s.price),label=el('div','label',s.name+' · '+rn,side);label.style.color=rc;
+  const sel=pick??wear[key],s=info(sel),[rn,rc]=rare(s.price),label=el('div','label',s.name,side);el('em','',rn,label);root.style.setProperty('--glow',rc);glowMat.color.set(rc);
   const short=s.price-wallet,buy=el('button','buy',s.on?'✓ لابسه':s.has?'البس':s.price===-2?'🎟️ يفتح بكود':s.price<0?'🎁 هدية يوم 7':short>0?'ناقصك ★ '+short:'اشتري ★ '+s.price,side);
   buy.disabled=s.on||(!s.has&&(s.price<0||short>0));
+  if(!s.has&&s.price>0&&short>0)el('b','','',el('i','need','',side)).style.width=wallet/s.price*100+'%';
   const Lm=()=>!s.has&&s.price>0&&window.limInfo?limInfo(key+sel):null;
   {const L=Lm();if(L){buy.dataset.buy=key+sel;buy.dataset.base=buy.textContent;buy.textContent=L.over?L.text:buy.textContent+' · '+L.text;if(L.over)buy.disabled=true}}
-  buy.onclick=async()=>{let free=false;if(Lm()){buy.disabled=true;const r=await limBuy(key+sel,s.price);if(!r||owned.includes(key+sel))return draw();free=r==='free'}
+  buy.onclick=async()=>{if(!s.has&&sure!==key+sel){sure=key+sel;delete buy.dataset.buy;buy.textContent='متأكد؟ اضغط مرة تانية ★ '+s.price;beep(520,.08);return}sure=null;let free=false;if(Lm()){buy.disabled=true;const r=await limBuy(key+sel,s.price);if(!r||owned.includes(key+sel))return draw();free=r==='free'}
     if(!s.has){if(!free)wallet=Math.max(0,wallet-s.price);owned.push(key+sel);put('wallet',wallet);put('owned',owned);confetti(root);[523,659,784,1047].forEach((f,n)=>setTimeout(()=>beep(f,.18),n*90))}
-    wear[key]=sel;put('wear',wear);dress();pick=null;joy=1;draw()};
+    const won_=!s.has;wear[key]=sel;put('wear',wear);dress();pick=null;joy=1;draw();
+    if(won_){const w=document.createElement('div');w.className='win';w.style.setProperty('--glow',rc);const im=new Image();im.src=thumb(key,sel);const t=document.createElement('b');t.textContent='🎉 '+s.name;const h=document.createElement('span');h.textContent='صار إلك! · '+rn;w.append(im,t,h);const host=shop.querySelector('.store');host.append(w);confetti(w);w.onclick=()=>w.remove();setTimeout(()=>w.remove(),2600)}};
   fresh=false;tryOn();if(!running){running=true;requestAnimationFrame(preview)}}
 function openInv(){openShop();inv=true;fresh=true;draw()}
 function openShop(){inv=false;pick=null;fresh=true;if(shop.style.display!=='block')paused=playing;playing=false;draw();shop.style.display='block'}
