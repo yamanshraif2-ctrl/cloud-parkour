@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="80">
+<meta name="game-version" content="81">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -1582,7 +1582,7 @@ const tick1=worldTick;worldTick=()=>{tick1();npcTick()};
 
 </script><script>
 (()=>{const KEY='AIzaSyBHCIeSBtE_bT82Ttd3HTL3uQZ5AsKHYTM',DOC='https://firestore.googleapis.com/v1/projects/cloudjump-e28bd/databases/(default)/documents/saves/';
-const KEYS=['cp','wallet','owned','wear','gift','best30','nick','ach','friends','sent','top','gotGift','gems','xm','coinsGot','chatmute'],ls=localStorage;
+const KEYS=['cp','wallet','owned','wear','gift','best30','nick','ach','friends','sent','top','gotGift','tookGift','gems','xm','coinsGot','chatmute'],ls=localStorage;
 let ses=null,idToken='',expires=0,busy=false,failed='';
 try{ses=JSON.parse(ls.getItem('ses'))}catch(e){}
 const snap=()=>JSON.stringify(Object.fromEntries(KEYS.filter(k=>ls.getItem(k)!==null).map(k=>[k,ls.getItem(k)])));
@@ -1600,7 +1600,7 @@ function merge(base,local,cloud){const B=JSON.parse(base),L=JSON.parse(local),C=
     if(l===b)v=c;else if(c===b||c===undefined)v=l;else if(l===undefined)v=c;
     else if(k==='wallet')v=String(Math.max(0,n(c)+n(l)-n(b)));
     else if(k==='owned'||k==='ach'||k==='coinsGot')v=JSON.stringify([...new Set([...arr(c),...arr(l)])]);
-    else if(k==='cp'||k==='top'||k==='gotGift')v=String(Math.max(n(l),n(c)));
+    else if(k==='cp'||k==='top'||k==='gotGift'||k==='tookGift')v=String(Math.max(n(l),n(c)));
     else if(k==='gift'){const d=s=>{try{return JSON.parse(s).last||''}catch(e){return''}};v=d(c)>d(l)?c:l}
     else if(k==='best30')v=String(Math.min(n(l),n(c)));
     else v=l;
@@ -1665,7 +1665,7 @@ async function enter(user,pass,isNew){user=user.trim().toLowerCase();
   if(isNew&&await lookalike(user)){try{await call('https://identitytoolkit.googleapis.com/v1/accounts:delete?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken})})}catch(e){}idToken='';expires=0;throw Error('EMAIL_EXISTS')}
   const info=isNew?null:await banned(user);if(info&&user!==OWNER){block(info,true);banScreen();return}
   const cloud=isNew?null:await pull();if(cloud){const guest=+ls.getItem('cp')||+ls.getItem('wallet')||(ls.getItem('owned')||'[]')!=='[]';if(guest&&asked!==user){asked=user;throw Error('ASK')}restore(cloud);ls.setItem('ses',JSON.stringify(ses))}
-  else{window.frozen=true;KEYS.concat('synced','run').forEach(k=>ls.removeItem(k));ls.setItem('ses',JSON.stringify(ses));try{await push()}catch(e){}}
+  else{window.frozen=true;KEYS.concat('synced','run').forEach(k=>ls.removeItem(k));ls.setItem('gotGift',String(Date.now()));ls.setItem('ses',JSON.stringify(ses));try{await push()}catch(e){}}
   location.reload()}
 const why=e=>{const m=e.message;return m==='ASK'?'تنبيه: تقدم الضيف على هالجهاز رح ينمسح. اضغط «دخول» مرة ثانية للتأكيد':m.startsWith('BAN:')?m.slice(4):m.includes('EMAIL_EXISTS')?'اليوزر مأخوذ، جرب غيره':/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND/.test(m)?'اليوزر أو كلمة السر غلط':m==='BAD_USER'?'اليوزر: من 3 إلى 16 حرف إنجليزي أو أرقام':m.includes('WEAK_PASSWORD')?'كلمة السر 6 خانات على الأقل':'ما قدرنا نتصل: '+m};
 const box=document.createElement('div');box.id='acc';box.style.cssText='position:absolute;inset:0;z-index:9;visibility:visible;display:none;flex-direction:column;align-items:center;overflow-y:auto;padding:30px 16px';
@@ -1774,7 +1774,8 @@ async function live(){try{const f=(await call(LIVE,{headers:await auth()})).fiel
        if(c==='msg'&&!text){say('اكتب الرسالة بعد اليوزر');return}
        if(u==='me'||u===ses.user){if(c==='msg')popup('✉️ '+text);else if(c!=='bring'&&window.fbCmd){fbCmd({c});if(c!=='kick')say('✅ '+c+' me')}return}
        try{await syncClock();await live();const a=(window.fbCmds||[]).filter(m=>now()-m.i<60000).slice(-7);a.push({i:Math.round(now()),c,u,x:+P.x.toFixed(1),z:+P.z.toFixed(1),...(c==='msg'?{t:text}:{})});await setLive({cmds:S(JSON.stringify(a))});window.fbPk=Date.now();say('✅ '+c+' '+u)}catch(e){say(oops(e))}};
-    const id=n('giftId');if(n('gift')>0&&id>num('gotGift')&&Date.now()-id<6048e5){ls.setItem('gotGift',id);change(n('gift'));say('🎁 هدية للكل ★ '+kfmt(n)('gift'))}}catch(e){}}
+    const id=n('giftId');if(n('gift')>0&&id>num('gotGift')&&Date.now()-id<6048e5){ls.setItem('gotGift',id);change(n('gift'));say('🎁 هدية للكل ★ '+kfmt(n('gift')))}
+    const tk=n('takeId');if(tk&&num('gotGift')===tk&&num('tookGift')!==tk){ls.setItem('tookGift',tk);change(-n('takeAmount'));say('➖ انسحبت هدية الكل ★ '+kfmt(n('takeAmount')))}}catch(e){}}
 async function check(){if(!ses||blocked||document.hidden)return;try{await claim()}catch(e){}await live();try{const asks=await inbox();if(asks.length>pending)say('📩 جاك طلب صداقة من '+asks[asks.length-1]);pending=asks.length;fb.textContent='👥 أصحابي'+(pending?' ('+pending+')':'')}catch(e){}}
 async function showFriends(){const my=open_('friends');el('h2','👥 أصحابي');
   if(!ses){el('p','سجل دخول من 👤 ملفي أول');el('button','رجوع',close);return}
@@ -1821,7 +1822,9 @@ function showOwner(){open_('owner');box.className='owner';
     if(!NAME.test(x)||!amount)return 'اكتب العدد';if(x===ses.user){change(amount);return 'رصيدك ★ '+kfmt(wallet)}
     await profile(x);await call(GRANTS+x+'/list/g'+Date.now(),await json({amount:I(amount)}));return 'انرسل لـ '+x+' ✓'};
   act(stars,'➕ زيد',give(1),'g');act(stars,'➖ نقص',give(-1),'r');
-  act(stars,'🎁 للكل',async()=>{const x=Math.min(100000,Math.floor(+q.value||0));if(x<1)return 'اكتب العدد';await setLive({gift:I(x),giftId:I(Date.now())})},'y');
+  let sureAll=0;act(stars,'🎁 للكل',async()=>{const x=Math.min(100000,Math.floor(+q.value||0));if(x<1)return 'اكتب العدد';if(sureAll!==x){sureAll=x;return 'بتعطي كل اللاعبين ★ '+kfmt(x)+'، اضغط «للكل» مرة ثانية للتأكيد'}sureAll=0;await setLive({gift:I(x),giftId:I(Date.now())})},'y');
+  act(stars,'↩️ اسحب هدية الكل',async()=>{const f=(await call(LIVE,{headers:await auth()})).fields||{},v=k=>+((f[k]||{}).integerValue)||0;
+    if(!v('gift'))return 'ما في هدية شغالة';await setLive({gift:I(0),takeId:I(v('giftId')),takeAmount:I(v('gift'))});return 'انسحبت ★ '+kfmt(v('gift'))+' ✓'},'r');
   act(stars,'⚡ مضاعفة ساعة',()=>setLive({doubleUntil:I(Date.now()+36e5)}),'b');
   act(bans,'🚫 احظر',async()=>{const x=target();if(!x)return 'اكتب يوزر المحظور';const hours=Math.max(0,+h.value||0);await call(BANS+x,await json({on:S('1'),until:I(hours?Date.now()+Math.round(hours*36e5):0)}));return hours?'انحظر '+hours+' ساعة':'انحظر حظر دائم'},'r');
   act(bans,'✅ فك الحظر',async()=>{const x=target();if(!x)return 'اكتب يوزر المحظور';await call(BANS+x,await json({on:S('0')}))},'g');
