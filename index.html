@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="64">
+<meta name="game-version" content="65">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -425,18 +425,34 @@ const pivot=new THREE.Group(),rig=new THREE.Group();pivot.position.y=1;rig.posit
 const arms=[-1,1].map(s=>{const g=new THREE.Group();g.position.set(s*.4,1.05,0);const a=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.5,8),mat(0xffffff));a.position.y=-.22;const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,10,8),mat(0x1d2350));hand.position.y=-.5;g.add(a,hand);rig.add(g);return g});
 const eyes=rig.children.slice(2,4);
 let flip=0,clk=0,lastWalk=0,won=false,lean=0;
+// مؤثرات: حلقات وغبار
+const fx=[],ringGeo=new THREE.TorusGeometry(.5,.07,6,24),dustGeo=new THREE.SphereGeometry(.16,6,5);
+function fxAdd(x,y,z,c,isRing,life){if(fx.length>70)return;const m=new THREE.Mesh(isRing?ringGeo:dustGeo,new THREE.MeshBasicMaterial({color:c,transparent:true,depthWrite:false}));m.position.set(x,y,z);if(isRing)m.rotation.x=Math.PI/2;scene.add(m);fx.push({m,t:0,life,isRing})}
+let wasAir=false,idle=0,stepT=0,fall=0,lastJ=0,land=0;
 function anim(dt){clk+=dt;
   const run=walk!==lastWalk&&ground,air2=playing&&!ground;lastWalk=walk;
+  const celeb=won||performance.now()<fbCeleb;
+  idle=run||air2||celeb?0:idle+dt;const dance=idle>7,sw=Math.sin(walk);
+  if(air2){fall=Math.min(fall,P.vy);if(!wasAir&&P.vy>0)fxAdd(P.x,P.y+.1,P.z,0xffffff,true,.4)}
+  else if(wasAir){if(fall<-5){land=1;fxAdd(P.x,P.y+.08,P.z,0xffe9a8,true,.5);for(let i=0;i<8;i++)fxAdd(P.x+Math.cos(i*.8)*.6,P.y+.15,P.z+Math.sin(i*.8)*.6,0xfff3d0,false,.45)}fall=0}
+  wasAir=air2;land=Math.max(0,land-dt*4);
+  if((window.jn||0)!==lastJ){lastJ=window.jn||0;for(let i=0;i<3;i++)fxAdd(P.x,P.y+.2+i*.3,P.z,[0x7ef9ff,0xff7ac3,0xffd84d][i],true,.35+i*.12)}
+  if(run&&(stepT+=dt)>.11){stepT=0;fxAdd(P.x+Math.sin(hero.rotation.y)*.4,P.y+.12,P.z+Math.cos(hero.rotation.y)*.4,0xffffff,false,.35)}
+  for(let i=fx.length-1;i>=0;i--){const q=fx[i];q.t+=dt;const k=q.t/q.life;if(k>=1){scene.remove(q.m);q.m.material.dispose();fx.splice(i,1);continue}q.m.scale.setScalar(q.isRing?1+k*3:1-k*.6);q.m.material.opacity=.85*(1-k);if(!q.isRing)q.m.position.y+=dt*.8}
   arms.forEach((g,i)=>{const s=i?1:-1;
-    const x=run?Math.sin(walk+i*Math.PI)*1.1:0;
-    const z=won?s*(2.6+Math.sin(clk*10)*.4):air2?s*2.2:s*(.25+Math.sin(clk*2)*.06);
-    g.rotation.x+=(x-g.rotation.x)*.4;g.rotation.z+=(z-g.rotation.z)*.25});
-  feet.forEach((f,i)=>f.position.y=.18+(run?Math.max(0,Math.sin(walk+i*Math.PI))*.25:air2?.2:0));
-  lean+=((run?-.22:0)-lean)*.15;
-  flip=Math.max(0,flip-dt*2.4);
-  pivot.rotation.x=flip?-(1-flip)*Math.PI*2:lean;
-  pivot.rotation.z=run?Math.sin(walk)*.09:0;
-  pivot.position.y=1+(won?Math.abs(Math.sin(clk*6))*.7:run?Math.abs(Math.sin(walk))*.12:Math.sin(clk*2.5)*.04);
+    let x=run?Math.sin(walk+i*Math.PI)*1.5:0,z=s*(.25+Math.sin(clk*2)*.08);
+    if(air2){z=s*(P.vy>0?2.7:1.6+Math.sin(clk*22+i)*.45);x=P.vy>0?-.3:Math.sin(clk*18+i*3)*.4}
+    if(celeb){z=s*(2.6+Math.sin(clk*12)*.5);x=Math.sin(clk*12+i*3)*.5}
+    else if(dance){z=s*(1.5+Math.sin(clk*6+i*Math.PI)*1.1)}
+    g.rotation.x+=(x-g.rotation.x)*.4;g.rotation.z+=(z-g.rotation.z)*.3});
+  feet.forEach((f,i)=>f.position.y=.18+(run?Math.max(0,Math.sin(walk+i*Math.PI))*.4:air2?(P.vy>0?.3:.1):dance?Math.max(0,Math.sin(clk*6+i*Math.PI))*.18:0));
+  lean+=((run?-.3:air2?(P.vy>0?-.12:.14):0)-lean)*.18;
+  flip=Math.max(0,flip-dt*2.1);const e=1-flip;
+  pivot.rotation.x=flip?-(e*e*(3-2*e))*Math.PI*2:lean;
+  pivot.rotation.z=run?sw*.14:dance?Math.sin(clk*6)*.18:0;
+  rig.rotation.y=celeb?clk*9:run?sw*.18:dance?Math.sin(clk*3)*.7:0;
+  const st=land*.28-(air2?Math.min(.18,Math.abs(P.vy)*.015):0);pivot.scale.set(1+st*.7,1-st,1+st*.7);
+  pivot.position.y=1+(celeb?Math.abs(Math.sin(clk*7))*.8:run?Math.abs(sw)*.18:dance?Math.abs(Math.sin(clk*6))*.25:Math.sin(clk*2.5)*.05)-land*.18;
   if(won)hero.rotation.y+=dt*5;
   eyes.forEach(e=>e.scale.y=clk%3<.12?.1:1);
   if(spin)spin.rotation.y+=dt*18;pet.position.y=Math.sin(clk*4)*.12;
@@ -680,10 +696,10 @@ function netTick(now){if(!net)return;
     if(o.g.position.distanceTo(goalPos)>8)o.g.position.copy(goalPos);else o.g.position.lerp(goalPos,.22);}
     if(o.body){const moved=Math.hypot(o.g.position.x-(o.px??o.g.position.x),o.g.position.z-(o.pz??o.g.position.z));o.px=o.g.position.x;o.pz=o.g.position.z;
       if(moved>.008)o.walk=now+250;
-      const run=now<o.walk,up=Math.abs(o.vel.y)>1,t=now/90,mode=o.mode|0,c=o.body,r=c.children[0];
-      o.car.visible=mode===1;o.board.visible=mode===2;o.flip=Math.max(0,(o.flip||0)-.04);
-      c.position.set(0,mode===1?1.22:mode===2?.9:1,mode===1?.12:0);c.rotation.set(o.flip?-(1-o.flip)*Math.PI*2:run&&!mode?-.22:0,mode===2?1.25:0,0);
-      o.arms.forEach((g,i)=>{const k=i?1:-1;if(mode===1)g.rotation.set(1.15,0,k*.12);else if(mode===2)g.rotation.set(0,0,k*(1.3+Math.sin(t/3+i*3)*.18));else g.rotation.set(run&&!up?Math.sin(t+i*Math.PI)*1.1:0,0,k*(up?2.2:.25))});
+      const run=now<o.walk;const up=Math.abs(o.vel.y)>1,t=now/90,mode=o.mode|0,c=o.body,r=c.children[0];
+      if(Math.abs(o.vel.y)<1&&o.wasUp){o.land=1;fxAdd(o.g.position.x,o.g.position.y+.08,o.g.position.z,0xffe9a8,true,.45)}o.wasUp=o.vel.y<-4;o.land=Math.max(0,(o.land||0)-.07*fk);c.scale.set(1+o.land*.18,1-o.land*.26,1+o.land*.18);if(run&&!mode&&now>(o.dust||0)){o.dust=now+130;fxAdd(o.g.position.x,o.g.position.y+.12,o.g.position.z,0xffffff,false,.35)}o.car.visible=mode===1;o.board.visible=mode===2;o.flip=Math.max(0,(o.flip||0)-.04);
+      c.position.set(0,mode===1?1.22:mode===2?.9:1,mode===1?.12:0);c.rotation.set(o.flip?-(1-o.flip)*Math.PI*2:run&&!mode?-.3:0,mode===2?1.25:run&&!mode?Math.sin(t)*.18:0,run&&!mode?Math.sin(t)*.14:0);if(run&&!mode)c.position.y+=Math.abs(Math.sin(t))*.18;
+      o.arms.forEach((g,i)=>{const k=i?1:-1;if(mode===1)g.rotation.set(1.15,0,k*.12);else if(mode===2)g.rotation.set(0,0,k*(1.3+Math.sin(t/3+i*3)*.18));else g.rotation.set(run&&!up?Math.sin(t+i*Math.PI)*1.5:0,0,k*(up?2.7:.25))});
       o.feet.forEach((f,i)=>{f.visible=mode!==1;f.position.x=mode===2?(i?.33:-.33):(i?.2:-.2);f.position.y=mode===2?.24:.18+(up?.2:run?Math.max(0,Math.sin(t+i*Math.PI))*.25:0)});
       if(mode===3&&window.ridePose)ridePose(o.ride,1,now/1000,o.ride==='tower'&&o.vel.y<-3,o.arms,o.feet,c);
        if(run&&mode!==3){o.rolls.forEach(w=>w.rotation.x-=.3);o.bw.forEach(w=>w.rotation.x+=.5)}
@@ -929,7 +945,7 @@ const keepers=[[13.7,1,0xffd400],[34.3,-1,0x22d3a0]].map(([x,f,c])=>{const g=new
   g.position.set(WX+x,0,-15);scene.add(g);return{g,x:WX+x,f,dive:0,dir:0,cool:0}});
 function fbKeep(now){for(const k of keepers){const p=k.g.position,dz=Math.max(-17.9,Math.min(-12.1,ball.position.z))-p.z,step=4.2*fk/60;
   if(now>k.dive)p.z+=Math.max(-step,Math.min(step,dz));
-  const d=(now<k.dive)?k.dir:0;k.g.rotation.x+=(d*.9-k.g.rotation.x)*.25;p.y+=((d?.5:0)-p.y)*.2;
+  const d=(now<k.dive)?k.dir:0;k.g.rotation.x+=(d*.9-k.g.rotation.x)*.25;p.y+=((d?.6:Math.abs(Math.sin(now/170))*.18)-p.y)*.25;
   const toward=bv.x*k.f<0,gap=(ball.position.x-k.x)*k.f;
   if(toward&&gap>0&&gap<5&&Math.abs(dz)>.6&&bv.length()>12&&now>k.dive+500){k.dive=now+450;k.dir=Math.sign(dz);p.z+=Math.sign(dz)*.5}
   if((kick.me||!others.size)&&now>k.cool&&Math.abs(ball.position.x-k.x)<1.1&&Math.abs(ball.position.z-p.z)<1.2&&ball.position.y<3){k.cool=now+500;
