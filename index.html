@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="79">
+<meta name="game-version" content="80">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -1652,6 +1652,12 @@ let asked='';
 const plain=x=>x.replace(/_/g,'').replace(/0/g,'o').replace(/1/g,'l').replace(/5/g,'s');
 async function lookalike(user){const key=plain(user);let names=[];try{names=(await allUsers()).map(u=>u[0])}catch(e){}
   return [OWNER,...VERIFIED,...names].some(x=>x!==user&&plain(String(x))===key)}
+// true مأخوذ، false متاح، null ما نقدر نعرف قبل التسجيل
+async function isTaken(x){
+  try{await call(PRO+x);return true}catch(e){}
+  try{const j=await call('https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier:x+'@cloudjump.game',continueUri:'https://cloudjump.game'})});
+    if(typeof j.registered==='boolean')return j.registered}catch(e){}
+  return null}
 async function enter(user,pass,isNew){user=user.trim().toLowerCase();
   if(!/^[a-z0-9_]{3,16}$/.test(user))throw Error('BAD_USER');if(pass.length<6)throw Error('WEAK_PASSWORD');
   const j=await call('https://identitytoolkit.googleapis.com/v1/accounts:'+(isNew?'signUp':'signInWithPassword')+'?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:user+'@cloudjump.game',password:pass,returnSecureToken:true})});
@@ -1728,7 +1734,14 @@ function authScreen(isNew,name){open_('me');const home=isNew===null;box.classNam
   el('button',isNew?'إنشاء الحساب':'دخول',go,pane,'main');
   el('button',isNew?'عندك حساب؟ سجل دخول':'جديد هنا؟ سوّ حساب',()=>{if(!busy)authScreen(!isNew,u.value)},pane,'swap');
   if(isNew){const mark=(e,v,ok,good,bad)=>{e.textContent=v?(ok?'✓ '+good:'✗ '+bad):'';e.style.color=ok?'#15803d':'#b91c1c'};
-    const check=()=>{const x=u.value.trim().toLowerCase();mark(uh,x,NAME.test(x),'شكل اليوزر صح','من 3 إلى 16 (إنجليزي أو أرقام أو _)');mark(ph,p.value,p.value.length>=6,'طول كلمة السر مناسب','قصيرة')};
+    let last=null,wait=0;const say_=(t,c)=>{uh.textContent=t;uh.style.color=c};
+    const checkName=x=>{if(x===last)return;last=x;clearTimeout(wait);if(!x)return say_('','');
+      if(!NAME.test(x))return say_('✗ من 3 إلى 16 (إنجليزي أو أرقام أو _)','#b91c1c');
+      if([OWNER,...VERIFIED].some(v=>plain(v)===plain(x)))return say_('✗ اليوزر مأخوذ من قبل','#b91c1c');
+      say_('⏳ نتأكد من اليوزر...','#4b5277');
+      wait=setTimeout(async()=>{const t=await isTaken(x);if(x!==last)return;
+        if(t)say_('✗ اليوزر مأخوذ من قبل','#b91c1c');else if(t===false)say_('✓ اليوزر متاح','#15803d');else say_('نتأكد منه لما تضغط «إنشاء الحساب»','#4b5277')},500)};
+    const check=()=>{const x=u.value.trim().toLowerCase();checkName(x);mark(ph,p.value,p.value.length>=6,'طول كلمة السر مناسب','قصيرة')};
     u.oninput=p.oninput=check;check()}}
 // طلبات الصداقة
 const drop=async(to,from)=>call(INBOX+to+'/from/'+from,{method:'DELETE',headers:await auth()});
