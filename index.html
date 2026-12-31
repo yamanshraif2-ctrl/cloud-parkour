@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="58">
+<meta name="game-version" content="59">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -852,8 +852,59 @@ const balloons=[[-18,11,-8,0xff5a5a],[14,14,-20,0xffc52e],[24,12,6,0x8b6cff]].ma
 C(8,8,.05,0x2ea8f0,-22,.07,20,scene,32);for(let i=0;i<5;i++)solid(-28+i*3,.35,20+(i%2?1.5:-1.5),1.8,1.8,0xc9a06a);
 // ملعب كورة
 B(24,.05,18,0x57c46a,24,.08,-15);B(.2,.06,18,0xffffff,24,.1,-15);[-24,-6].forEach(z=>B(24,.06,.2,0xffffff,24,.1,z));[12,36].forEach(x=>B(.2,.06,18,0xffffff,x,.1,-15));deco(new THREE.TorusGeometry(3,.08,6,32),0xffffff,24,.12,-15).rotation.x=Math.PI/2;[[12.8,0xff3b4e],[35.2,0x2573d9]].forEach(([x,c])=>{[-18.5,-11.5].forEach(z=>C(.15,.15,2.6,c,x,1.3,z));B(.25,.25,7.3,c,x,2.6,-15)});
-const fbS=[0,0];let fbTag=null;function fbShow(){if(fbTag)scene.remove(fbTag);fbTag=label('🔴 '+fbS[0]+'  -  '+fbS[1]+' 🔵');fbTag.scale.set(10,2.5,1);fbTag.position.set(WX+24,5.5,-15);scene.add(fbTag)}fbShow();
+const fbS=[0,0];
+// لوحة النتيجة فوق عامود طويل
+const sbC=document.createElement('canvas');sbC.width=512;sbC.height=224;const sbX=new THREE.CanvasTexture(sbC);
+let fbGoal=0,fbWho='',fbStart=0;
+function fbDraw(){const g=sbC.getContext('2d');if(!g)return;const now=performance.now(),F='px Lalezar,Tahoma';g.textAlign='center';
+  g.fillStyle='#0b0f1f';g.fillRect(0,0,512,224);g.strokeStyle='#ffd84d';g.lineWidth=8;g.strokeRect(4,4,504,216);
+  if(now<fbGoal){const f=Math.floor(now/250)%2;g.fillStyle=f?'#ffd84d':'#fff';g.font='80'+F;g.fillText('⚽ قووول!',256,105);g.font='46'+F;g.fillText(fbWho+'  '+fbS[0]+' : '+fbS[1],256,180)}
+  else{g.font='38'+F;g.fillStyle='#ff5a66';g.fillText('الأحمر',115,52);g.fillStyle='#5aa8ff';g.fillText('الأزرق',397,52);
+    g.fillStyle='#fff';g.font='110'+F;g.fillText(fbS[0],115,165);g.fillText(fbS[1],397,165);
+    const t=fbStart?Math.floor((now-fbStart)/1000):0;g.fillStyle='#55ff88';g.font='44'+F;g.fillText(String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0'),256,130)}
+  sbX.needsUpdate=true}
+function fbShow(){fbDraw()}
+[-3.6,3.6].forEach(x=>C(.25,.25,10,0x8a93a8,24+x,5,-26.5));B(9.6,4.4,.4,0x333a4d,24,11.6,-26.5);
+[[.22,0],[-.22,Math.PI]].forEach(([dz,r])=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(9.2,4),new THREE.MeshBasicMaterial({map:sbX}));m.position.set(WX+24,11.6,-26.5+dz);m.rotation.y=r;scene.add(m)});
+[-3.5,0,3.5].forEach(x=>B(.8,.35,.5,0xfff6b0,24+x,14,-26.5));
+// شبك المرمى
+const nets=[[12.8,-1],[35.2,1]].map(([x,d])=>{const v=[],L=(a,b)=>v.push(...a,...b),D=1.7*d,H=2.6,W2=3.5;
+  for(let i=0;i<=14;i++){const z=-W2+i*.5;L([D,0,z],[D,H,z]);L([0,H,z],[D,H,z])}
+  for(let i=0;i<=6;i++){const y=i*H/6;L([D,y,-W2],[D,y,W2]);[-W2,W2].forEach(z=>L([0,y,z],[D,y,z]))}
+  for(let i=0;i<=4;i++){const q=D*i/4;L([q,H,-W2],[q,H,W2]);[-W2,W2].forEach(z=>L([q,0,z],[q,H,z]))}
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+  const n=new THREE.LineSegments(geo,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.75}));n.position.set(WX+x,0,-15);scene.add(n);return n});
 const ball=deco(new THREE.IcosahedronGeometry(.6),0xffffff,24,.6,-15),bv=new THREE.Vector3();
+// تسديد وتمرير
+let fbCool=0,fbKick=0,fbCeleb=0,fbNet=0,fbNetAt=0,fbSec=0,fbVy=0,fbAnim=false,fbUI=null;
+const trail=[...Array(8)].map(()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),new THREE.MeshBasicMaterial({color:0xffd84d,transparent:true,opacity:.4,depthWrite:false}));m.visible=false;scene.add(m);return m});
+const fbNear=()=>Math.hypot(ball.position.x-P.x,ball.position.z-P.z)<2.4&&P.y<1.5;
+function fbHit(shot){const now=performance.now();if(!world||!playing||now<fbCool)return;fbKick=now;fbCool=now+450;
+  if(!fbNear()){say('قرّب من الكورة ⚽');return}
+  let fx=-Math.sin(hero.rotation.y),fz=-Math.cos(hero.rotation.y),dx,dz,sp;
+  if(shot){const gx=WX+(fx<-.2?12:36);dx=gx-ball.position.x;dz=-15+fz*3+(Math.random()-.5)*1.5-ball.position.z;sp=30;fbVy=7}
+  else{let best=null,bd=30;for(const o of others.values()){const p=o.g.position,d=p.distanceTo(ball.position);if(d>2&&d<bd&&Math.abs(p.x-WX-24)<13&&Math.abs(p.z+15)<10){bd=d;best=p}}
+    if(best){dx=best.x-ball.position.x;dz=best.z-ball.position.z;sp=Math.min(30,bd*1.5+3)}else{dx=fx;dz=fz;sp=15}}
+  const l=Math.hypot(dx,dz)||1;hero.rotation.y=Math.atan2(-dx,-dz);bv.set(dx/l*sp,0,dz/l*sp);kick.s++;kick.me=true;beep(shot?130:260,.12)}
+function fbButtons(){const g=document.getElementById('game');const mk=(t,c,r,b,shot)=>{const e=document.createElement('button');e.textContent=t;e.style.cssText='position:absolute;z-index:4;width:78px;height:78px;border-radius:50%;border:4px solid #fff;font:20px Lalezar,Tahoma;color:#fff;touch-action:none;box-shadow:0 5px 0 #0005;background:'+c+';right:'+r+'px;bottom:'+b+'px';
+  e.onpointerdown=ev=>{ev.preventDefault();ev.stopPropagation();e.animate&&e.animate([{transform:'scale(.8)'},{transform:'scale(1)'}],160);fbHit(shot)};g.append(e);return e};
+  addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;if(ev.code==='KeyK')fbHit(true);if(ev.code==='KeyL')fbHit(false)});
+  return[mk('⚽ شوت','#ff3b4e',28,142,true),mk('👟 مرّر','#2573d9',130,52,false)]}
+function fbTick(){const now=performance.now(),inF=Math.abs(P.x-WX-24)<14&&Math.abs(P.z+15)<11;
+  fbUI=fbUI||fbButtons();fbUI.forEach(e=>{e.style.display=inF?'':'none';e.style.opacity=fbNear()?1:.55});
+  if(inF&&!fbStart)fbStart=now;
+  if(now-fbSec>250){fbSec=now;fbDraw()}
+  // ارتفاع الكورة
+  if(fbVy||ball.position.y>.6){fbVy-=22*fk/60;ball.position.y+=fbVy*fk/60;if(ball.position.y<=.6){ball.position.y=.6;fbVy=fbVy<-3?-fbVy*.45:0}}
+  const fast=bv.length()>9;for(let i=7;i>0;i--){trail[i].position.copy(trail[i-1].position);trail[i].visible=trail[i-1].visible&&fast}trail[0].position.copy(ball.position);trail[0].visible=fast;trail.forEach((m,i)=>m.scale.setScalar(1-i*.11));
+  // اهتزاز الشبك
+  const q=(now-fbNetAt)/900;nets.forEach((n,i)=>n.scale.x=i===fbNet&&q<1?1+Math.sin(q*25)*.35*(1-q):1);
+  // حركة الشوتة والاحتفال
+  const k=(now-fbKick)/350,c=now<fbCeleb;
+  if(k<1||c){fbAnim=true;const a=k<1?Math.sin(k*Math.PI):0;feet[1].position.y=.18+a*.45;feet[1].position.z=-a*.7;
+    arms.forEach((g,i)=>g.rotation.set(c?0:(i?-a:a),0,(i?1:-1)*(c?2.6+Math.sin(now/80)*.3:.25)))}
+  else if(fbAnim){fbAnim=false;feet[1].position.y=.18;feet[1].position.z=0;arms.forEach((g,i)=>g.rotation.set(0,0,i?.25:-.25))}
+  if(!inF)fbStart=0}
 // لعب
 [[13,9],[17,13],[13,17]].forEach(([x,z])=>solid(x,.5,z,3,3,0xff5fa8,{bounce:true}));sign('ترامبولين',14,4,13);
 for(let i=1;i<=8;i++)solid(-33,i*.8,32-i*2.2,3,2.2,0xb58cff);solid(-33,6.4,12.5,4,4,0xffd84d);for(let i=1;i<=7;i++)solid(-31+i*1.6,6.4-i*.8,12.5,1.7,3,0x1fb6ff,{boost:1});
@@ -876,7 +927,7 @@ btn('🌍 العالم المفتوح',enterWorld,menu);
 let wt=performance.now(),fk=1;
 function worldTick(){const wn=performance.now();fk=Math.min((wn-wt)/1000,.05)*60;wt=wn;shopTick();$('game').classList?.toggle?.('world',world);wbar.style.display=world&&playing?'flex':'none';mine2.visible=riding;parked.visible=pring.visible=!riding;prog.style.display=world?'none':'';
   if(!riding){pivot.rotation.y=0}
-  if(!world)return;
+  if(!world){if(fbUI)fbUI.forEach(e=>e.style.display='none');return}
   parked.rotation.y+=.02*fk;pring.scale.setScalar(1+Math.sin(clk*4)*.08);mill.rotation.z+=.012*fk;balloons.forEach((b,i)=>b.position.y=[11,14,12][i]+Math.sin(clk*.8+i*2)*.8);
   // حركة السكيت
   const moving=walk!==spark;spark=walk;let d=hero.rotation.y-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading=hero.rotation.y;turn+=(Math.max(-1,Math.min(1,d*9))-turn)*.12;
@@ -888,9 +939,9 @@ function worldTick(){const wn=performance.now();fk=Math.min((wn-wt)/1000,.05)*60
   else feet.forEach((f,i)=>f.position.x=i?.2:-.2);
   if(!playing)return;
   // الكورة
-  const dx=ball.position.x-P.x,dz=ball.position.z-P.z,n=Math.hypot(dx,dz);if(n<1.15&&P.y<1.2){const k=riding?16:10;bv.set(dx/(n||1)*k,0,dz/(n||1)*k);beep(180,.08);kick.s++;kick.me=true}
+  const dx=ball.position.x-P.x,dz=ball.position.z-P.z,n=Math.hypot(dx,dz);fbTick();if(n<1.15&&P.y<1.2&&performance.now()>fbCool){const k=riding?16:10;bv.set(dx/(n||1)*k,0,dz/(n||1)*k);beep(180,.08);kick.s++;kick.me=true}
   ball.position.addScaledVector(bv,fk/60);bv.multiplyScalar(Math.pow(.975,fk));ball.rotation.x+=bv.z*.02*fk;ball.rotation.z-=bv.x*.02*fk;
-  const bx=ball.position.x-WX,bz=ball.position.z;if(Math.abs(bz+15)<3.4&&(bx<12.8||bx>35.2)){const t=bx>24?0:1;fbS[t]++;fbShow();say('⚽ قووووول! '+(t?'الأزرق':'الأحمر')+'  '+fbS[0]+' - '+fbS[1]);burst(0xffd84d,50);beep(880,.4);ball.position.set(WX+24,.6,-15);bv.set(0,0,0)}
+  const bx=ball.position.x-WX,bz=ball.position.z;if(Math.abs(bz+15)<3.4&&(bx<12.8||bx>35.2)){const t=bx>24?0:1;fbS[t]++;fbGoal=performance.now()+3500;fbWho=t?'الأزرق':'الأحمر';fbNet=1-t;fbNetAt=performance.now();if(kick.me)fbCeleb=performance.now()+1600;fbShow();say('⚽ قووووول! '+(t?'الأزرق':'الأحمر')+'  '+fbS[0]+' - '+fbS[1]);burst(0xffd84d,50);beep(880,.4);ball.position.set(WX+24,.6,-15);bv.set(0,0,0)}
   else{if(bx<12.3||bx>35.7)bv.x*=-1;if(bz<-23.6||bz>-6.4)bv.z*=-1;ball.position.x=Math.max(WX+12.3,Math.min(WX+35.7,ball.position.x));ball.position.z=Math.max(-23.6,Math.min(-6.4,bz))}
   
   const near=Math.hypot(P.x-WX+7,P.z-12)<2.2;skate.style.display=riding||near?'':'none';skate.textContent=riding?'🛹 انزل':'🛹 اركب';
