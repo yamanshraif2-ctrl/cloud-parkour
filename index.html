@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="48">
+<meta name="game-version" content="49">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -830,17 +830,17 @@ $('tiles').style.flexWrap='wrap';
 // العالم المفتوح
 const WX=600,solid=(x,top,z,w,d,c,o={})=>{const p=Object.assign(plat(WX+x,top,z,w,d,c),o);p.m.material.map=tile;p.m.children[0].material.color.setHex(c);return p};
 const grass=paint(64,g=>{g.fillStyle='#fff';g.fillRect(0,0,64,64);for(let i=0;i<260;i++){g.fillStyle=i%3?'rgba(0,70,20,.16)':'rgba(255,255,160,.5)';g.fillRect(Math.random()*63,Math.random()*63,1.5,3)}});
-grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(16,16);
-const lawn=solid(0,0,0,80,80,0x3f9e50);lawn.m.children[0].material.map=grass;
+grass.wrapS=grass.wrapT=THREE.RepeatWrapping;grass.repeat.set(20,20);
+const lawn=solid(0,0,0,100,100,0x3f9e50);lawn.m.children[0].material.map=grass;
 const deco=(geo,c,x,y,z,parent=scene)=>{const m=new THREE.Mesh(geo,mat(c));m.position.set(parent===scene?WX+x:x,y,z);m.castShadow=true;parent.add(m);return m};
 const B=(w,h,d,c,x,y,z,p)=>deco(new THREE.BoxGeometry(w,h,d),c,x,y,z,p),C=(a,b,h,c,x,y,z,p,n=12)=>deco(new THREE.CylinderGeometry(a,b,h,n),c,x,y,z,p);
 const sign=(text,x,y,z)=>{const s=label(text);s.scale.set(5,1.25,1);s.position.set(WX+x,y,z);scene.add(s)};
 // طرق وساحة ونافورة
-B(5,.04,78,0xd9b98a,0,.03,0);B(78,.04,5,0xd9b98a,0,.04,0);C(9,9,.06,0xe8d3a8,0,.06,0,scene,40);
+B(5,.04,98,0xd9b98a,0,.03,0);B(98,.04,5,0xd9b98a,0,.04,0);C(9,9,.06,0xe8d3a8,0,.06,0,scene,40);
 C(3,3.2,.7,0xbfc6d9,0,.35,0,scene,24);C(2.6,2.6,.1,0x38bdf8,0,.72,0,scene,24);C(.35,.5,2.4,0xbfc6d9,0,1.5,0);C(1,.5,.3,0x38bdf8,0,2.7,0);
 // أشجار وورد
-for(let i=0;i<44;i++){const a=i/44*6.28,r=36+(i%3)*1.2,x=Math.cos(a)*r,z=Math.sin(a)*r;if(x<-28&&z>8&&z<34)continue;C(.3,.45,2,0x8a5a35,x,1,z);[0,1].forEach(k=>deco(new THREE.IcosahedronGeometry(1.7-k*.5),i%5?(k?0x45c46a:0x2f9e55):0xff8fc7,x,2.8+k*1.5,z))}
-for(let i=0;i<130;i++){const x=(Math.sin(i*91.7)*.5)*68,z=(Math.cos(i*47.3)*.5)*68;if(Math.abs(x)<4||Math.abs(z)<4||Math.hypot(x,z)<10)continue;deco(new THREE.SphereGeometry(.16,6,4),[0xffd84d,0xff5fa8,0xffffff,0xb58cff][i%4],x,.2,z)}
+for(let i=0;i<44;i++){const a=i/44*6.28,r=45+(i%3)*1.2,x=Math.cos(a)*r,z=Math.sin(a)*r;if(x<-28&&z>8&&z<34)continue;C(.3,.45,2,0x8a5a35,x,1,z);[0,1].forEach(k=>deco(new THREE.IcosahedronGeometry(1.7-k*.5),i%5?(k?0x45c46a:0x2f9e55):0xff8fc7,x,2.8+k*1.5,z))}
+for(let i=0;i<130;i++){const x=(Math.sin(i*91.7)*.5)*68,z=(Math.cos(i*47.3)*.5)*68;if(Math.abs(x)<4||Math.abs(z)<4||Math.hypot(x,z)<10||(x>11&&z<-5&&z>-25))continue;deco(new THREE.SphereGeometry(.16,6,4),[0xffd84d,0xff5fa8,0xffffff,0xb58cff][i%4],x,.2,z)}
 // بيوت وأعمدة إنارة
 [[-25,-24,0xff8a65],[-13,-28,0x8b6cff],[-29,-11,0x4fc3f7]].forEach(([x,z,c])=>{B(6,3.6,5,c,x,1.8,z);deco(new THREE.ConeGeometry(5,2.4,4),0x9c2f3f,x,4.8,z).rotation.y=Math.PI/4;B(1.3,2,.15,0x5b3a29,x,1,z+2.55);[-1.9,1.9].forEach(k=>B(1,1,.12,0xfff3a0,x+k,2.2,z+2.55))});
 [-8,8].forEach(x=>[-8,8].forEach(z=>{C(.1,.14,3,0x39415c,x,1.5,z);const l=shine(2.4,true);l.position.set(WX+x,3.2,z);scene.add(l);deco(new THREE.SphereGeometry(.28,8,8),0xfff3b0,x,3.1,z)}));
@@ -850,8 +850,9 @@ const balloons=[[-18,11,-8,0xff5a5a],[14,14,-20,0xffc52e],[24,12,6,0x8b6cff]].ma
 // بحيرة
 C(8,8,.05,0x2ea8f0,-22,.07,20,scene,32);for(let i=0;i<5;i++)solid(-28+i*3,.35,20+(i%2?1.5:-1.5),1.8,1.8,0xc9a06a);
 // ملعب كورة
-B(16,.05,12,0x57c46a,21,.08,-13);B(.2,.06,12,0xffffff,21,.1,-13);[13.3,28.7].forEach(x=>{[-15.5,-10.5].forEach(z=>C(.12,.12,2,0xffffff,x,1,z));B(.2,.2,5.2,0xffffff,x,2,-13)});
-const ball=deco(new THREE.IcosahedronGeometry(.6),0xffffff,21,.6,-13),bv=new THREE.Vector3();
+B(24,.05,18,0x57c46a,24,.08,-15);B(.2,.06,18,0xffffff,24,.1,-15);[-24,-6].forEach(z=>B(24,.06,.2,0xffffff,24,.1,z));[12,36].forEach(x=>B(.2,.06,18,0xffffff,x,.1,-15));deco(new THREE.TorusGeometry(3,.08,6,32),0xffffff,24,.12,-15).rotation.x=Math.PI/2;[[12.8,0xff3b4e],[35.2,0x2573d9]].forEach(([x,c])=>{[-18.5,-11.5].forEach(z=>C(.15,.15,2.6,c,x,1.3,z));B(.25,.25,7.3,c,x,2.6,-15)});
+const fbS=[0,0];let fbTag=null;function fbShow(){if(fbTag)scene.remove(fbTag);fbTag=label('🔴 '+fbS[0]+'  -  '+fbS[1]+' 🔵');fbTag.scale.set(10,2.5,1);fbTag.position.set(WX+24,5.5,-15);scene.add(fbTag)}fbShow();
+const ball=deco(new THREE.IcosahedronGeometry(.6),0xffffff,24,.6,-15),bv=new THREE.Vector3();
 // لعب
 [[13,9],[17,13],[13,17]].forEach(([x,z])=>solid(x,.5,z,3,3,0xff5fa8,{bounce:true}));sign('ترامبولين',14,4,13);
 for(let i=1;i<=8;i++)solid(-33,i*.8,32-i*2.2,3,2.2,0xb58cff);solid(-33,6.4,12.5,4,4,0xffd84d);for(let i=1;i<=7;i++)solid(-31+i*1.6,6.4-i*.8,12.5,1.7,3,0x1fb6ff,{boost:1});
@@ -868,7 +869,7 @@ let myIt=0,itId='',topIt=0,cool=0,inShop=false,heading=0,turn=0,flipB=0,wasG=tru
 const wbar=document.createElement('div');wbar.id='wbar';
 const skate=btn('🛹 اركب',()=>{riding=!riding;burst(0xffd84d,14);beep(660,.2)},wbar),tagB=btn('🏃 مسّاكة',()=>{if(!net||!others.size){say('المسّاكة تحتاج صاحب معك');return}myIt=topIt+1;say('أنت المسّاك! الحقهم')},wbar);
 $('game').insertBefore(wbar,$('start'));bar2.id='emo';board.id='board';
-async function enterWorld(){try{ac=ac||new AudioContext()}catch(e){}leave();world=true;riding=false;won=false;playing=true;fromStart=false;falls=0;seen=0;myIt=0;topIt=0;spawn();$('start').style.display='none';say('🌍 أهلاً في العالم المفتوح');
+async function enterWorld(){try{ac=ac||new AudioContext()}catch(e){}leave();fbS[0]=fbS[1]=0;fbShow();world=true;riding=false;won=false;playing=true;fromStart=false;falls=0;seen=0;myIt=0;topIt=0;spawn();$('start').style.display='none';say('🌍 أهلاً في العالم المفتوح');
   await joinWorld()}
 btn('🌍 العالم المفتوح',enterWorld,menu);
 let wt=performance.now(),fk=1;
@@ -888,8 +889,8 @@ function worldTick(){const wn=performance.now();fk=Math.min((wn-wt)/1000,.05)*60
   // الكورة
   const dx=ball.position.x-P.x,dz=ball.position.z-P.z,n=Math.hypot(dx,dz);if(n<1.15&&P.y<1.2){const k=riding?16:10;bv.set(dx/(n||1)*k,0,dz/(n||1)*k);beep(180,.08);kick.s++;kick.me=true}
   ball.position.addScaledVector(bv,fk/60);bv.multiplyScalar(Math.pow(.975,fk));ball.rotation.x+=bv.z*.02*fk;ball.rotation.z-=bv.x*.02*fk;
-  const bx=ball.position.x-WX,bz=ball.position.z;if(Math.abs(bz+13)<2.6&&(bx<13.3||bx>28.7)){say('⚽ قووووول!');burst(0xffd84d,50);beep(880,.4);ball.position.set(WX+21,.6,-13);bv.set(0,0,0)}
-  else{if(bx<12||bx>30)bv.x*=-1;if(bz<-19||bz>-7)bv.z*=-1;ball.position.x=Math.max(WX+12,Math.min(WX+30,ball.position.x));ball.position.z=Math.max(-19,Math.min(-7,bz))}
+  const bx=ball.position.x-WX,bz=ball.position.z;if(Math.abs(bz+15)<3.4&&(bx<12.8||bx>35.2)){const t=bx>24?0:1;fbS[t]++;fbShow();say('⚽ قووووول! '+(t?'الأزرق':'الأحمر')+'  '+fbS[0]+' - '+fbS[1]);burst(0xffd84d,50);beep(880,.4);ball.position.set(WX+24,.6,-15);bv.set(0,0,0)}
+  else{if(bx<12.3||bx>35.7)bv.x*=-1;if(bz<-23.6||bz>-6.4)bv.z*=-1;ball.position.x=Math.max(WX+12.3,Math.min(WX+35.7,ball.position.x));ball.position.z=Math.max(-23.6,Math.min(-6.4,bz))}
   
   const near=Math.hypot(P.x-WX+7,P.z-12)<2.2;skate.style.display=riding||near?'':'none';skate.textContent=riding?'🛹 انزل':'🛹 اركب';
   topIt=myIt;itId='';if(net)for(const q of net.peers()){const v=+q.presence.it||0;if(v>topIt){topIt=v;itId=q.peer}}
@@ -984,10 +985,10 @@ const save=()=>{try{localStorage.setItem('xm',JSON.stringify(M))}catch(e){}};
 // المهمات: [مفتاح، اسم، الهدف، الجائزة بالنجوم]
 const Q=[['star','اجمع النجوم المخبأة',8,40],['goal','سجّل أهداف',3,30],['isle','زر جزيرة الملاهي',1,10],['wheel','اركب العجلة الدوارة',1,15],['coast','اركب الأفعوانية',1,20],['car','سق السيارة',1,10],['chat','قل شي بالشات',1,5]];
 function daily(){const d=window.srvDay;if(!d)return false;if(M.day&&M.day>=d)return true;M={day:d};save();if(typeof hid!=='undefined')hid.forEach(m=>m.userData.got=false);return true}
-function prog(k,n=1){if(!daily())return;const q=Q.find(a=>a[0]===k),v=M[k]||0;if(v>=q[2])return;M[k]=v+n;save();
+function prog(k,n=1){if(!daily())return;const q=Q.find(a=>a[0]===k),v=M[k]||0;if(!q||v>=q[2])return;M[k]=v+n;save();
  if(M[k]>=q[2]){wallet+=q[3];put('wallet',wallet);say('✅ '+q[1]+'  +'+q[3]+' ★');beep(880,.3);burst(0xffd84d,30)}}
 // جزيرة الملاهي
-solid(0,0,-45,7,12,0xd9b98a);solid(0,0,-71,44,40,0x57b85f);sign('🎡 جزيرة الملاهي',0,6,-52);
+solid(0,0,-45,7,12,0xd9b98a);solid(0,0,-79,64,56,0x57b85f);sign('🎡 جزيرة الملاهي',0,6,-52);
 const wheel=new THREE.Group();wheel.position.set(W-12,8,-78);scene.add(wheel);
 deco(new THREE.TorusGeometry(6,.18,8,40),0xff5fa8,0,0,0,wheel);
 const cabs=[];for(let i=0;i<8;i++){const s=B(.15,12,.15,0xffffff,0,0,0,wheel);s.rotation.z=i*Math.PI/8;cabs.push(B(1.2,1,1.2,[0xffd84d,0x38bdf8][i%2],0,0,0,scene))}
@@ -996,6 +997,17 @@ const merry=solid(12,.4,-62,9,9,0xffb000,{spin:.9});C(.3,.3,4,0xffffff,12,2,-62)
 const path=a=>new THREE.Vector3(W+Math.cos(a)*18,2.5+Math.sin(a*3)*1.8,-71+Math.sin(a)*16);
 for(let i=0;i<90;i++){const p=path(i/90*6.283);const b=B(.5,.2,.5,0xff5a1f,p.x-W,p.y-.5,p.z);if(!(i%9))C(.1,.1,p.y,0x39415c,p.x-W,p.y/2-.3,p.z)}
 const cart=B(1.4,.6,1.4,0x1fb6ff,18,2,-71);
+// بوابة وأنوار وأكشاك
+[-5,5].forEach(x=>{C(.5,.6,6,0xff3b6b,x,3,-53);deco(new THREE.SphereGeometry(.8,10,8),0xffd84d,x,6.4,-53)});B(10,.7,.7,0x8b6cff,0,5.3,-53);
+for(let z=-54;z>=-106;z-=4)[-31,31].forEach(x=>{C(.08,.08,2.4,0x39415c,x,1.2,z);deco(new THREE.SphereGeometry(.35,8,6),[0xffd84d,0xff5fa8,0x38bdf8][-z%3],x,2.6,z)});
+[[-25,-60,0xff5fa8],[25,-60,0x38bdf8],[-25,-72,0xffd84d],[25,-72,0x8b6cff]].forEach(([x,z,c])=>{B(3.4,1.6,2.4,0xffffff,x,.8,z);deco(new THREE.ConeGeometry(2.8,1.4,4),c,x,3.3,z).rotation.y=Math.PI/4;[-1.5,1.5].forEach(k=>C(.08,.08,2.6,0x39415c,x+k,1.3,z))});
+[-6,0,6].forEach(x=>solid(x,.5,-101,3.4,3.4,0x38bdf8,{bounce:true}));
+// برج السقوط
+C(.8,1,20,0x8b6cff,-22,10,-96);deco(new THREE.SphereGeometry(1.4,12,10),0xffd84d,-22,20.5,-96);const drop=C(2.4,2.4,.6,0xff3b6b,-22,1,-96);sign('🗼 برج السقوط',-22,23,-96);
+// المراجيح الطائرة
+C(.6,.8,9,0x1fb6ff,22,4.5,-96);const swing=new THREE.Group();swing.position.set(W+22,9,-96);scene.add(swing);deco(new THREE.ConeGeometry(6,2,12),0xff5fa8,0,.6,0,swing);
+for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.cos(a)*5.5,z=Math.sin(a)*5.5;B(.07,4,.07,0xffffff,x,-2,z,swing);B(1,.3,1,i%2?0xffd84d:0x38bdf8,x,-4,z,swing)}sign('🎠 المراجيح',22,13,-96);
+const dropY=t=>t<5?1+t*3.4:t<6.5?18:Math.max(1,18-(t-6.5)**2*14);
 // النجوم المخبأة
 const hid=[[-33,7.6,12],[21,1.4,-22],[-22,1.6,20],[27,1.4,-20],[0,1.4,-88],[18,1.4,-55],[-18,1.4,-56],[34,1.4,34]].map(([x,y,z],i)=>{const m=deco(new THREE.OctahedronGeometry(.55),0xffd400,x,y,z);m.userData={i,got:(M.h||[]).includes(i)};m.visible=!m.userData.got;return m});
 // سيارة
@@ -1044,7 +1056,7 @@ const bar=el('div',$('game'),'','position:absolute;left:50%;transform:translateX
 bar.id='wact';const mk=(t,f,p=bar)=>btn(t,f,p);
 const carB=mk('🚗 سيارة',()=>{if(ride){say('انزل من اللعبة أول');return}car=!car;riding=false;if(car)prog('car')});
 const rideB=mk('🎢 اركب',()=>{if(ride){ride=null;return}ride=near();rt=0;car=riding=false});
-const near=()=>Math.hypot(P.x-W+12,P.z+78)<8?'wheel':Math.hypot(P.x-W-18,P.z+71)<5?'coast':null;
+const near=()=>Math.hypot(P.x-W+12,P.z+78)<8?'wheel':Math.hypot(P.x-W-18,P.z+71)<5?'coast':Math.hypot(P.x-W+22,P.z+96)<5?'tower':Math.hypot(P.x-W-22,P.z+96)<8?'swing':null;
 mk('📋 المهمات',()=>{panel.style.display=panel.style.display==='none'?'block':'none'});
 const panel=el('div',$('game'),'','position:absolute;z-index:4;top:52px;left:50%;transform:translateX(-50%);width:min(340px,80%);max-height:calc(100% - 70px);overflow-y:auto;touch-action:pan-y;background:var(--paper);border:3px solid #ffd84d;box-shadow:0 8px 24px #0006;border-radius:18px;padding:12px;display:none;white-space:pre-line;line-height:1.7');
 panel.onclick=()=>panel.style.display='none';
@@ -1072,15 +1084,15 @@ async function send(t){const no=window.chatBlock&&chatBlock();if(no){line('',no)
 sb.onclick=()=>send(inp.value);
 inp.onkeyup=e=>e.stopPropagation();inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter'){send(inp.value);inp.blur()}};
 window.xCar=()=>({on:car,g:carG,wheels});
-window.xOut=()=>({ct,ci,b:world?[kick.s,ball.position.x,ball.position.z,bv.x,bv.z].map(v=>+v.toFixed(2)):0});
-window.xIn=(peer,o,d,n)=>{const s=d.b;if(world&&Array.isArray(s)&&s.length===5&&s.every(Number.isFinite)&&s[0]>kick.s){kick.s=s[0];kick.me=false;ball.position.x=Math.max(W+12,Math.min(W+30,s[1]));ball.position.z=Math.max(-19,Math.min(-7,s[2]));bv.set(Math.max(-16,Math.min(16,s[3])),0,Math.max(-16,Math.min(16,s[4])))}
+window.xOut=()=>({ct,ci,b:world?[kick.s,ball.position.x,ball.position.z,bv.x,bv.z,fbS[0],fbS[1]].map(v=>+v.toFixed(2)):0});
+window.xIn=(peer,o,d,n)=>{const s=d.b;if(world&&Array.isArray(s)&&s.length===7&&s[5]+s[6]>fbS[0]+fbS[1]){fbS[0]=s[5]|0;fbS[1]=s[6]|0;fbShow();kick.me=false;ball.position.set(WX+24,.6,-15);bv.set(0,0,0)}if(world&&Array.isArray(s)&&s.length===7&&s.every(Number.isFinite)&&s[0]>kick.s){kick.s=s[0];kick.me=false;ball.position.x=Math.max(W+12.3,Math.min(W+35.7,s[1]));ball.position.z=Math.max(-23.6,Math.min(-6.4,s[2]));bv.set(Math.max(-16,Math.min(16,s[3])),0,Math.max(-16,Math.min(16,s[4])))}
  const i=+d.ci||0;if(!seen.has(peer)){seen.set(peer,i);return}
  if(seen.get(peer)===i)return;seen.set(peer,i);if(muted.has(peer)||typeof d.ct!=='string')return;const t=d.ct.slice(0,50);line(n,t,peer,d.a===1&&VERIFIED.includes(d.n));pop(o.g,t.slice(0,16))};
 // حواجز: [س، ع، نصف العرض، نصف العمق، الارتفاع]، وإذا العمق 0 فهي دائرة
 const walls=[[0,0,3.1,0,3],[-25,-24,3,2.5,5],[-13,-28,3,2.5,5],[-29,-11,3,2.5,5],[18,24,3.5,2.5,5.5],[27,-27,2.1,0,9],[-16,-79,.35,0,8],[-8,-79,.35,0,8]];
 [-8,8].forEach(x=>[-8,8].forEach(z=>walls.push([x,z,.2,0,3])));
 [13.3,28.7].forEach(x=>[-15.5,-10.5].forEach(z=>walls.push([x,z,.15,0,2])));
-for(let i=0;i<44;i++){const a=i/44*6.28,r=36+(i%3)*1.2,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!(x<-28&&z>8&&z<34))walls.push([x,z,.45,0,4])}
+for(let i=0;i<44;i++){const a=i/44*6.28,r=45+(i%3)*1.2,x=Math.cos(a)*r,z=Math.sin(a)*r;if(!(x<-28&&z>8&&z<34))walls.push([x,z,.45,0,4])}
 function block(){const R0=.35;for(const [wx,wz,a,b,top] of walls){if(P.y>=top)continue;const dx=P.x-W-wx,dz=P.z-wz;
   if(!b){const d=Math.hypot(dx,dz),m=a+R0;if(d<m){const k=m/(d||1);P.x=W+wx+(d?dx:1)*k;P.z=wz+dz*k}}
   else{const ox=a+R0-Math.abs(dx),oz=b+R0-Math.abs(dz);if(ox>0&&oz>0){if(ox<oz)P.x+=dx<0?-ox:ox;else P.z+=dz<0?-oz:oz}}}}
@@ -1090,17 +1102,17 @@ const step0=step;step=dt=>{const x=P.x,z=P.z;step0(dt);if(!world||!playing)retur
   if(P.y<.05&&Math.hypot(P.x-W+22,P.z-20)<8){P.x=x+(P.x-x)*.5;P.z=z+(P.z-z)*.5;if(Math.hypot(P.x-x,P.z-z)>.001&&(drip+=dt)>.18){drip=0;burst(0x7dd3fc,3)}}
   block()}
  
- if(ride){rt+=dt;let p;if(ride==='wheel'){const a=-1.571+rt*.5;p=new THREE.Vector3(W-12+Math.cos(a)*6,8+Math.sin(a)*6-.4,-78)}else p=path(rt*.6);
-  P.x=p.x;P.y=p.y;P.z=p.z;P.vy=0;if(rt>(ride==='wheel'?12.6:10.5)){prog(ride);if(ride==='wheel'){P.y=0;P.z=-74}else{P.x=W+18;P.y=0;P.z=-71}ride=null}}};
+ if(ride){rt+=dt;let p;if(ride==='wheel'){const a=-1.571+rt*.5;p=new THREE.Vector3(W-12+Math.cos(a)*6,8+Math.sin(a)*6-.4,-78)}else if(ride==='tower')p=new THREE.Vector3(W-22,dropY(rt)+.3,-94.4);else if(ride==='swing')p=new THREE.Vector3(W+22+Math.cos(rt*1.3)*5.5,5.2,-96+Math.sin(rt*1.3)*5.5);else p=path(rt*.6);
+  P.x=p.x;P.y=p.y;P.z=p.z;P.vy=0;if(rt>({wheel:12.6,coast:10.5,tower:9,swing:14}[ride])){prog(ride);if(ride==='wheel'){P.y=0;P.z=-74}else if(ride==='tower'){P.x=W-22;P.y=0;P.z=-92}else if(ride==='swing'){P.x=W+22;P.y=0;P.z=-90}else{P.x=W+18;P.y=0;P.z=-71}ride=null}}};
 const tick0=worldTick;worldTick=()=>{tick0();const on=world&&playing;bar.style.display=on?'flex':'none';chat.style.display=on?'block':'none';
  if(!on){panel.style.display='none';ride=null}if(!world){car=false;}
  carAnim();if(car){riding=false;mine2.visible=false}hid.forEach(m=>m.visible=world&&(M.star||0)<8&&!m.userData.got);
  if(ride==='wheel')wheel.rotation.z=-1.571+rt*.5;else wheel.rotation.z+=.008*fk;cabs.forEach((c,i)=>{const a=wheel.rotation.z+i*Math.PI/4;c.position.set(W-12+Math.cos(a)*6,8+Math.sin(a)*6-.7,-78)});
- const q=path(ride==='coast'?rt*.6:0);cart.position.set(q.x,q.y-.2,q.z);
+ drop.position.y=ride==='tower'?dropY(rt):1;swing.rotation.y=ride==='swing'?-rt*1.3:swing.rotation.y-.006*fk;const q=path(ride==='coast'?rt*.6:0);cart.position.set(q.x,q.y-.2,q.z);
  if(!on)return;carB.textContent=car?'🚗 انزل':'🚗 سيارة';const n=near();rideB.style.display=ride||n?'':'none';rideB.textContent=ride?'⬇️ انزل':'🎢 اركب';
  if(P.z<-52)prog('isle');
  for(const m of hid)if(m.visible){m.rotation.y+=.04;if(m.position.distanceTo(new THREE.Vector3(P.x,P.y+1,P.z))<1.8){m.userData.got=true;(M.h=M.h||[]).push(m.userData.i);save();m.visible=false;beep(990,.1);say('⭐ لقيت نجمة!');prog('star')}}
- const hit=Math.abs(ball.position.z+13)<.1&&Math.abs(ball.position.x-W-21)<.1;if(hit&&!onBall&&kick.me&&clk>1&&$('msg').textContent.includes('قووو')){goals++;prog('goal');if(net)send('⚽ أهدافي: '+goals)}onBall=hit;
+ const hit=Math.abs(ball.position.z+15)<.1&&Math.abs(ball.position.x-W-24)<.1;if(hit&&!onBall&&kick.me&&clk>1&&$('msg').textContent.includes('قووو')){goals++;prog('goal');if(net)send('⚽ أهدافي: '+goals)}onBall=hit;
  daily();panel.textContent='📋 مهمات اليوم (اضغط للإغلاق)\n'+(window.srvDay?'':'سجل دخول وشغّل النت عشان تنحسب\n')+Q.map(([k,t,g,r])=>((M[k]||0)>=g?'✅ ':'⬜ ')+t+' '+Math.min(M[k]||0,g)+'/'+g+'  ★'+r).join('\n')};
 })();
 
