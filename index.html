@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="76">
+<meta name="game-version" content="77">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -1996,7 +1996,27 @@ function ownerPro(card,act,input,grid){
   const lg=card('📒 سجل الأونر'),lo=out(lg),read_=()=>{try{return JSON.parse(ls.getItem('olog'))||[]}catch(e){return[]}};
   act(lg,'📒 اعرض',()=>{lo.textContent='';for(const x of read_())line(lo,x)},'b');
   grid.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||/اعرض|تحديث|احسب|النتائج|الترتيب/.test(b.textContent))return;const c=b.closest('.own'),who=c&&c.querySelector('input');ls.setItem('olog',JSON.stringify([new Date().toLocaleString('ar')+' — '+b.textContent+(who&&who.value?' ('+who.value+')':''),...read_()].slice(0,40)))});
-  setTimeout(()=>tabs(grid),0)}
+  setTimeout(()=>{userPickers(grid);tabs(grid)},0)}
+// قائمة اليوزرات للأونر
+async function allUsers(){
+  const head=await auth(),m=new Map(),urls=[PRO.slice(0,-1),STARS,SCORES];let ok=false,err;
+  for(const [k,url] of urls.entries()){let next='';
+    try{do{const j=await call(url+'?pageSize=300'+(next?'&pageToken='+encodeURIComponent(next):''),{headers:head});ok=true;
+      for(const d of j.documents||[]){const name=d.name.split('/').pop(),on=k===0&&Date.now()-F(d,'seen')<75000;if(NAME.test(name)&&name!==OWNER)m.set(name,m.get(name)||on)}
+      next=j.nextPageToken||''}while(next)}catch(e){err=e}}
+  if(!ok)throw err;
+  return [...m].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))}
+async function pickUser(target){
+  const w=el('div','',null,$('game'));w.style.cssText='position:absolute;inset:0;z-index:60;visibility:visible;background:#1d2350f5;color:#fff;display:flex;flex-direction:column;gap:8px;padding:14px;direction:rtl';
+  const q=el('input','',null,w);q.placeholder='🔍 ابحث عن يوزر';q.style.cssText='font:16px Tahoma;padding:10px;border-radius:10px;border:0';
+  const n=el('div','⏳ لحظة...',null,w),rows=el('div','',null,w);rows.style.cssText='flex:1;overflow-y:auto;touch-action:pan-y';
+  el('button','✕ إغلاق',()=>w.remove(),w).style.cssText='font:16px Tahoma;padding:10px;border-radius:10px;border:0';
+  try{const users=await allUsers();
+    const draw=()=>{const f=q.value.trim().toLowerCase(),found=users.filter(u=>u[0].includes(f));rows.textContent='';
+      n.textContent='اليوزرات: '+kfmt(users.length)+' — 🟢 متصل: '+kfmt(users.filter(u=>u[1]).length);
+      for(const [name,on] of found)el('button',(on?'🟢 ':'⚪ ')+name,()=>{target.value=name;w.remove()},rows).style.cssText='display:block;width:100%;margin:4px 0;padding:12px;font:16px Tahoma;border:0;border-radius:10px;background:#fff2;color:#fff;text-align:right'};
+    q.oninput=draw;draw()}catch(e){n.textContent=oops(e)}}
+function userPickers(grid){for(const i of grid.querySelectorAll('input'))if(i.placeholder.includes('يوزر'))i.after(el('button','📋 اعرض اليوزرات',()=>pickUser(i),i.parentNode,'b'))}
 function tabs(grid){const T=[['👤 اللاعبين',/اللاعب|النجوم|الحظر|المحظورين|بطاقة|إهداء|طرد|الألقاب|المتصلين/],['🛒 المتجر',/عرض|التخفيضات|العروض|كود|الهدية/],['🎉 الأحداث',/أحداث|العالم|عد تنازلي|ألعاب نارية|جدولة|مسابقة|تصويت|إعلان|للجميع/],['🛡️ الإدارة',/./]];
   const bar=document.createElement('div');bar.className='otabs';grid.before(bar);const cards=[...grid.children],of=c=>{const t=c.querySelector('h3').textContent;if(/متصدرين|المتصدرين|إحصائيات|البلاغات|الصيانة|سجل/.test(t))return 3;return T.findIndex(x=>x[1].test(t))};
   const show=i=>{cards.forEach(c=>c.style.display=of(c)===i?'':'none');[...bar.children].forEach((b,j)=>b.classList.toggle('on',i===j))};cards.forEach(c=>c.dataset.t=of(c));T.forEach(([t],i)=>{const b=el('button','',()=>{show(i);bar.parentNode.scrollTop=0},bar),[icon,...name]=t.split(' ');el('i',icon,null,b);el('span',name.join(' '),null,b)});show(0)}
