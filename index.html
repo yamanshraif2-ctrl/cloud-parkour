@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="63">
+<meta name="game-version" content="64">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -899,7 +899,7 @@ function fbButtons(){const g=document.getElementById('game');const mk=(t,c,r,b,s
   addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;if(ev.code==='KeyK')fbHit(true);if(ev.code==='KeyL')fbHit(false)});
   return[mk('⚽ شوت','#ff3b4e',28,142,true),mk('👟 مرّر','#2573d9',130,52,false)]}
 function fbTick(){const now=performance.now(),inF=Math.abs(P.x-WX-24)<14&&Math.abs(P.z+15)<11;
-  fbKeep(now);fbMatch(inF);fbUI=fbUI||fbButtons();fbUI.forEach(e=>{e.style.display=inF?'':'none';e.style.opacity=fbNear()?1:.55});
+  fbKeep(now);fbChaosTick(now);fbMatch(inF);fbUI=fbUI||fbButtons();fbUI.forEach(e=>{e.style.display=inF?'':'none';e.style.opacity=fbNear()?1:.55});
   const j=document.getElementById('jump').getBoundingClientRect(),gr=document.getElementById('game').getBoundingClientRect();
   if(inF&&j.width)[[-70,-80],[-100,j.height-74]].forEach(([x,y],i)=>{const st=fbUI[i].style;st.right=st.bottom='auto';st.left=(j.left-gr.left+x)+'px';st.top=(j.top-gr.top+y)+'px'});
   if(inF&&!fbStart)fbStart=now;
@@ -949,7 +949,38 @@ function fbMatch(inF){const g=document.getElementById('game');
   matchUI.style.display=inF&&(!match||fbTeam<0)?'flex':'none';
   [...matchUI.children].forEach((b,t)=>b.textContent=(match?'انضم ':'🏆 مباراة ')+(t?'🔵':'🔴'));
   ring.visible=!!match&&fbTeam>=0;ring.position.set(P.x,P.y+.06,P.z)}
-function fbStop(){match=null;fbTeam=-1;ring.visible=false;if(matchUI)matchUI.style.display='none'}
+function fbStop(){fbChaosStop();match=null;fbTeam=-1;ring.visible=false;if(matchUI)matchUI.style.display='none'}
+// كوارث الأونر
+let chPoll=0,chNext=0,chPrev=null,chSaid='';const rocks=[],smashed=new Map();
+const part_=(g,geo,c,x,y,z,o)=>{const m=new THREE.Mesh(geo,o!==undefined?new THREE.MeshLambertMaterial({color:c,transparent:true,opacity:o,depthWrite:false}):mat(c));m.position.set(x,y,z);g.add(m);return m};
+const water=part_(scene,new THREE.BoxGeometry(170,.1,190),0x1f8fff,WX,0,-35,.55);
+const twister=new THREE.Group();for(let i=0;i<9;i++)part_(twister,new THREE.TorusGeometry(.8+i*.5,.35+i*.03,6,20),0xc9d2e3,0,.6+i*1.4,0,.6).rotation.x=Math.PI/2;scene.add(twister);
+const rex=new THREE.Group(),rexLegs=[];{const G=0x3f8f3a,bx=(w,h,d,c,x,y,z)=>part_(rex,new THREE.BoxGeometry(w,h,d),c,x,y,z);
+  [-1.3,1.3].forEach(x=>rexLegs.push(bx(1.2,4,1.6,G,x,2,0)));bx(4,4,6,G,0,5.5,0);bx(2,2,5,G,0,5,5);bx(3,3,3.6,G,0,9,-3.4);bx(3.1,.5,2.6,0xffffff,0,7.9,-4.2);bx(2.8,.8,3,G,0,7.2,-4);[-1,1].forEach(x=>{bx(.5,.6,.2,0xff2222,x,9.7,-5.2);bx(.5,.5,1.8,G,x*2.2,5.8,-3.2)})}scene.add(rex);
+water.visible=twister.visible=rex.visible=false;
+function knock(x,z,pow,up){const dx=P.x-x,dz=P.z-z,l=Math.hypot(dx,dz)||1;P.x+=dx/l*pow;P.z+=dz/l*pow;P.vy=up}
+function fbRestore(){for(const [o,v] of smashed){o.position.y=v[0];o.rotation.z=v[1]}smashed.clear()}
+function fbChaosTick(now){if(now-chPoll>10000){chPoll=now;window.fbPoll&&fbPoll()}
+  const on=k=>!!(window.fbChaosOn&&fbChaosOn(k)),t=Date.now()/1000,safe=window.rideName&&rideName(),dt=fk/60;
+  const list=['meteor','flood','tornado','monster'].filter(on).join();if(list!==chSaid){if(list.length>chSaid.length){say('⚠️ إنذار! كارثة على العالم');beep(200,.6)}chSaid=list}
+  // نيازك
+  if(on('meteor')&&now>chNext){chNext=now+350;const x=P.x+(Math.random()-.5)*22,z=P.z+(Math.random()-.5)*22,r=part_(scene,new THREE.IcosahedronGeometry(.9),0xff5a1f,x+6,28,z),m=part_(scene,new THREE.TorusGeometry(1.6,.14,6,24),0xff2222,x,.2,z);m.rotation.x=Math.PI/2;rocks.push({r,m,x,z})}
+  for(let i=rocks.length-1;i>=0;i--){const q=rocks[i];q.r.position.y-=20*dt;q.r.position.x-=20*dt*6/28;q.r.rotation.x+=.2;
+    if(q.r.position.y<=.6){if(!safe&&Math.hypot(P.x-q.x,P.z-q.z)<2.6&&P.y<3)knock(q.x,q.z,2.5,9);if(Math.hypot(P.x-q.x,P.z-q.z)<14){burst(0xff7a00,10);beep(70,.2)}scene.remove(q.r,q.m);rocks.splice(i,1)}}
+  // طوفان
+  const fl=on('flood');water.position.y+=((fl?2.3:-.5)-water.position.y)*.02*fk;water.visible=water.position.y>0;
+  if(water.visible&&!safe&&P.y<water.position.y-.3&&chPrev){P.x=chPrev.x+(P.x-chPrev.x)*.4+Math.sin(t)*.04*fk;P.z=chPrev.z+(P.z-chPrev.z)*.4+.02*fk}
+  // إعصار
+  twister.visible=on('tornado');if(twister.visible){const x=WX+24*Math.sin(t/5),z=-28+24*Math.sin(t/8);twister.position.set(x,0,z);twister.children.forEach((c,i)=>{c.rotation.z=t*8+i;c.position.x=Math.sin(t*4+i*.7)*.5});
+    const d=Math.hypot(P.x-x,P.z-z);if(!safe&&d<11&&P.y<12){const a=Math.atan2(P.z-z,P.x-x)+2.4*dt,r=Math.max(.5,d-3.5*dt);P.x=x+Math.cos(a)*r;P.z=z+Math.sin(a)*r;if(d<3&&P.y<1){P.vy=14;beep(300,.3)}}}
+  // الوحش
+  rex.visible=on('monster');if(rex.visible){const at=s=>[WX+24*Math.sin(s/9),-48-40*Math.sin(s/14)],[x,z]=at(t),[nx,nz]=at(t+1);rex.position.set(x,Math.abs(Math.sin(t*4))*.4,z);rex.rotation.y=Math.atan2(x-nx,z-nz);
+    rexLegs.forEach((l,i)=>l.rotation.x=Math.sin(t*4+i*Math.PI)*.5);if(!safe&&Math.hypot(P.x-x,P.z-z)<5&&P.y<6){knock(x,z,4,11);say('🦖 داسك الوحش!');beep(90,.3)}
+    // يكسر الملاهي
+    if(z<-55)for(const o of scene.children)if(o!==rex&&o!==twister&&o!==water&&!smashed.has(o)&&o.position.y>.8&&o.position.z<-55&&Math.hypot(o.position.x-x,o.position.z-z)<5){smashed.set(o,[o.position.y,o.rotation.z]);o.rotation.z+=1.2;o.position.y=.6;burst(0xc9b79c,8)}}
+  else if(smashed.size)fbRestore();
+  chPrev={x:P.x,z:P.z}}
+function fbChaosStop(){water.visible=twister.visible=rex.visible=false;water.position.y=0;rocks.splice(0).forEach(q=>scene.remove(q.r,q.m));fbRestore();chPrev=null;chSaid=''}
 // لعب
 [[13,9],[17,13],[13,17]].forEach(([x,z])=>solid(x,.5,z,3,3,0xff5fa8,{bounce:true}));sign('ترامبولين',14,4,13);
 for(let i=1;i<=8;i++)solid(-33,i*.8,32-i*2.2,3,2.2,0xb58cff);solid(-33,6.4,12.5,4,4,0xffd84d);for(let i=1;i<=7;i++)solid(-31+i*1.6,6.4-i*.8,12.5,1.7,3,0x1fb6ff,{boost:1});
@@ -1507,7 +1538,7 @@ let readNews='';banner.onclick=()=>{banner.style.display='none';ls.setItem('read
 document.getElementById('game').append(banner);
 async function live(){try{const f=(await call(LIVE,{headers:await auth()})).fields||{},v=k=>(f[k]||{}).stringValue||'',n=k=>+((f[k]||{}).integerValue)||0;
     readNews=v('newsId');if(v('news')&&ls.getItem('readNews')!==readNews){banner.textContent='📢 '+v('news').slice(0,200)+'  ✕';banner.style.display='block'}else banner.style.display='none';
-    window.double=Date.now()<n('doubleUntil');applyLive(v,n);applyMore(v,n);
+    window.double=Date.now()<n('doubleUntil');applyLive(v,n);applyMore(v,n);try{window.fbChaos=JSON.parse(v('chaos')||'{}')||{}}catch(e){window.fbChaos={}}window.fbChaosOn=k=>+(window.fbChaos[k]||0)>now();window.fbPoll=()=>{if(ses&&!blocked&&!document.hidden)live()};
     const id=n('giftId');if(n('gift')>0&&id>num('gotGift')&&Date.now()-id<6048e5){ls.setItem('gotGift',id);change(n('gift'));say('🎁 هدية للكل ★ '+n('gift'))}}catch(e){}}
 async function check(){if(!ses||blocked||document.hidden)return;try{await claim()}catch(e){}await live();try{const asks=await inbox();if(asks.length>pending)say('📩 جاك طلب صداقة من '+asks[asks.length-1]);pending=asks.length;fb.textContent='👥 أصحابي'+(pending?' ('+pending+')':'')}catch(e){}}
 async function showFriends(){const my=open_('friends');el('h2','👥 أصحابي');
@@ -1632,6 +1663,8 @@ function ownerExtra(card,act,input,n){
   const start=(field_,ms)=>async()=>{await syncClock();await setLive({[field_]:I(ms?now()+ms:0)});await live()};
   act(ev,'🌙 جاذبية القمر ساعة',start('evMoon',36e5),'b');act(ev,'⚡ سرعة خارقة ساعة',start('evSpeed',36e5),'y');
   act(ev,'⏹️ أوقف الأحداث',async()=>{await setLive({evMoon:I(0),evSpeed:I(0)});await live()},'r');
+  const ch_=card('😈 الكوارث (دقيقتين)'),chaos=async(k)=>{await syncClock();await live();const o=k?{...window.fbChaos,[k]:Math.round(now()+12e4)}:{};await setLive({chaos:S(JSON.stringify(o))});await live();return k?'بدأت 😹 توصل للاعبين خلال ١٠ ثواني':'وقفت الكوارث ✓'};
+  for(const [k,t] of [['meteor','☄️ نيازك'],['flood','🌊 طوفان'],['tornado','🌪️ إعصار'],['monster','🦖 وحش']])act(ch_,t,()=>chaos(k),'y');act(ch_,'⏹️ وقّف الكل',()=>chaos(),'r');
   const fix=card('🛠️ الصيانة'),msg=input(fix,'رسالة الصيانة','text');
   act(fix,'🛠️ وقّف الأونلاين',()=>setLive({maint:S(msg.value.trim()||'صيانة، نرجع قريب')}),'r');act(fix,'✅ شغّل الأونلاين',()=>setLive({maint:S('')}),'g')}
 // رسائل وأوامر الأونر
