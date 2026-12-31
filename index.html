@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="62">
+<meta name="game-version" content="63">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -211,10 +211,13 @@ const connect=()=>new Promise((ok,no)=>{if(client&&client.connected)return ok();
   const t=setTimeout(()=>no(Error('timeout')),9000);client.once('connect',()=>{clearTimeout(t);ok()})});
 async function join(name){await connect();const c=client,base='cloudjump-x7q2/'+name+'/',seen=new Map();
   const on=(topic,msg)=>{if(!topic.startsWith(base))return;const k=topic.slice(base.length);if(k===id||msg.length>800)return;
-    try{const d=JSON.parse(msg.toString());if(d&&d.bye){seen.delete(k);return}if(d&&typeof d==='object')seen.set(k,{d,at:Date.now()})}catch(e){}};
+    try{const d=JSON.parse(msg.toString());if(d&&d.bye){seen.delete(k);return}if(d&&typeof d==='object'){const v=seen.get(k)||{buf:[],off:Infinity,j:0};v.d=d;v.at=Date.now();
+      if(Number.isFinite(d.u)){const raw=v.at-d.u;v.off=Math.min(v.off+2,raw);v.j=Math.max(v.j*.97,raw-v.off);
+        if(!v.buf.length||d.u>v.buf[v.buf.length-1].u){v.buf.push({u:d.u,x:+d.x||0,y:+d.y||0,z:+d.z||0});if(v.buf.length>15)v.buf.shift()}}
+      seen.set(k,v)}}catch(e){}};
   c.on('message',on);await new Promise((ok,no)=>c.subscribe(base+'+',e=>e?no(e):ok()));
   return{me:id,presence:async d=>{if(c.connected)c.publish(base+id,JSON.stringify(d))},
-    peers:()=>{const out=[];for(const [k,v] of seen){if(Date.now()-v.at>15000)seen.delete(k);else out.push({peer:k,presence:v.d,sameTab:false})}return out},
+    peers:()=>{const out=[];for(const [k,v] of seen){if(Date.now()-v.at>15000)seen.delete(k);else out.push({peer:k,presence:v.d,sameTab:false,v})}return out},
     leave:async()=>{if(c.connected)c.publish(base+id,'{"bye":1}');c.off('message',on);c.unsubscribe(base+'+')}}}
 window.claude={use:async()=>({join})};})();
 
@@ -648,13 +651,13 @@ function syncPeers(){const seen=new Set(),rows=[];
   for(const q of net.peers()){const d=q.presence;if(q.sameTab||typeof d.n!=='string')continue;
     seen.add(q.peer);let o=others.get(q.peer);
     if(!o){o=avatar();others.set(q.peer,o);o.g.position.set(num(d.x),num(d.y),num(d.z))}
-    outfit(o,d);const n=d.n.slice(0,16),v=d.a===1&&VERIFIED.includes(n),id_=n+v;if(id_!==o.name){if(o.tag)o.g.remove(o.tag);o.tag=label(n,v);o.g.add(o.tag);o.name=id_}
+    o.net=q.v;outfit(o,d);const n=d.n.slice(0,16),v=d.a===1&&VERIFIED.includes(n),id_=n+v;if(id_!==o.name){if(o.tag)o.g.remove(o.tag);o.tag=label(n,v);o.g.add(o.tag);o.name=id_}
     const nx=num(d.x),ny=num(d.y),nz=num(d.z),ms=performance.now();
     if(!o.last){o.last=new THREE.Vector3(nx,ny,nz);o.vel=new THREE.Vector3();o.at=ms}
     if(o.last.x!==nx||o.last.y!==ny||o.last.z!==nz){const el=Math.max((ms-o.at)/1000,.08);o.vel.set(nx-o.last.x,ny-o.last.y,nz-o.last.z).divideScalar(el).clampLength(0,14);o.last.set(nx,ny,nz);o.at=ms}
     else if(ms-o.at>300)o.vel.set(0,0,0);
     o.to.copy(o.last);
-    if(o.k!==undefined&&d.k!==o.k&&EMOJI[d.m])pop(o.g,EMOJI[d.m]);o.k=num(d.k);o.mode=num(d.q);o.ride=['wheel','coast','tower','swing'].includes(d.h)?d.h:'';if(o.jn!==undefined&&num(d.j)!==o.jn)o.flip=1;o.jn=num(d.j);o.g.rotation.y=num(d.r);o.m.color.setHex(num(d.c)&0xffffff);
+    if(o.k!==undefined&&d.k!==o.k&&EMOJI[d.m])pop(o.g,EMOJI[d.m]);o.k=num(d.k);o.mode=num(d.q);o.ride=['wheel','coast','tower','swing'].includes(d.h)?d.h:'';if(o.jn!==undefined&&num(d.j)!==o.jn)o.flip=1;o.jn=num(d.j);o.rot=num(d.r);o.m.color.setHex(num(d.c)&0xffffff);
     rows.push([n,num(d.s)|0,num(d.f)]);if(window.xIn)xIn(q.peer,o,d,n)}
   for(const [k,o] of others)if(!seen.has(k)){scene.remove(o.g);others.delete(k)}
   rows.push([(nick||'لاعب')+' (أنت)',cp+1,myFinish]);rows.sort((a,b)=>a[2]&&b[2]?a[2]-b[2]:b[2]?1:a[2]?-1:b[1]-a[1]);
@@ -665,11 +668,16 @@ let selfTag=null,selfKey='';
 function selfName(){const n=myName(),v=VERIFIED.includes(n),show=v||!!net,key=show?n+v:'';
   if(key!==selfKey){selfKey=key;if(selfTag){scene.remove(selfTag);selfTag.material.map.dispose();selfTag.material.dispose();selfTag=null}if(show){selfTag=label(n,v);scene.add(selfTag)}}
   if(selfTag)selfTag.position.set(P.x,P.y+3,P.z)}
+const _nv=new THREE.Vector3();
 function netTick(now){if(!net)return;
   nick=myName();
-  if(now-lastSend>100){lastSend=now;net.presence({a:VERIFIED.includes(nick)?1:0,t:myT,n:nick.slice(0,16)||'لاعب',x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),r:+hero.rotation.y.toFixed(2),c:body.material.color.getHex(),w:[wear.hat,wear.pet,wear.head,wear.leg],q:window.xCar&&xCar().on?1:riding?2:window.rideName&&rideName()?3:0,h:window.rideName&&rideName()||0,j:window.jn||0,s:cp+1,f:+myFinish.toFixed(1),it:world?myIt:0,m:emo,k:emoN,...(window.xOut?xOut():{})}).catch(()=>{});if(!overflow())syncPeers()}
-  for(const o of others.values()){if(!o.last)continue;const goalPos=o.to.clone().addScaledVector(o.vel,Math.min((now-o.at)/1000,.25));
-    if(o.g.position.distanceTo(goalPos)>8)o.g.position.copy(goalPos);else o.g.position.lerp(goalPos,.22);
+  if(now-lastSend>100){lastSend=now;net.presence({u:Date.now(),a:VERIFIED.includes(nick)?1:0,t:myT,n:nick.slice(0,16)||'لاعب',x:+P.x.toFixed(2),y:+P.y.toFixed(2),z:+P.z.toFixed(2),r:+hero.rotation.y.toFixed(2),c:body.material.color.getHex(),w:[wear.hat,wear.pet,wear.head,wear.leg],q:window.xCar&&xCar().on?1:riding?2:window.rideName&&rideName()?3:0,h:window.rideName&&rideName()||0,j:window.jn||0,s:cp+1,f:+myFinish.toFixed(1),it:world?myIt:0,m:emo,k:emoN,...(window.xOut?xOut():{})}).catch(()=>{});if(!overflow())syncPeers()}
+  for(const o of others.values()){if(o.rot!==undefined){const a=o.rot-o.g.rotation.y;o.g.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,.25*fk)}
+      if(!o.last)continue;const v=o.net;
+      if(v&&v.buf.length>1&&!o.ride){const B_=v.buf,T=Date.now()-v.off-Math.min(450,140+v.j);let i=B_.length-1;while(i>1&&B_[i-1].u>T)i--;const a=B_[i-1],b=B_[i],k=Math.max(0,Math.min((T-a.u)/(b.u-a.u),1+120/(b.u-a.u)));
+        const x=a.x+(b.x-a.x)*k,y=a.y+(b.y-a.y)*k,z=a.z+(b.z-a.z)*k,far=Math.hypot(x-o.g.position.x,z-o.g.position.z)>8;if(far)o.g.position.set(x,y,z);else o.g.position.lerp(_nv.set(x,y,z),Math.min(1,.5*fk))}
+      else{const goalPos=o.to.clone().addScaledVector(o.vel,Math.min((now-o.at)/1000,.25));
+    if(o.g.position.distanceTo(goalPos)>8)o.g.position.copy(goalPos);else o.g.position.lerp(goalPos,.22);}
     if(o.body){const moved=Math.hypot(o.g.position.x-(o.px??o.g.position.x),o.g.position.z-(o.pz??o.g.position.z));o.px=o.g.position.x;o.pz=o.g.position.z;
       if(moved>.008)o.walk=now+250;
       const run=now<o.walk,up=Math.abs(o.vel.y)>1,t=now/90,mode=o.mode|0,c=o.body,r=c.children[0];
