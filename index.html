@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="57">
+<meta name="game-version" content="58">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -1724,49 +1724,81 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)sync(true)}
 </script><script>
 // كشك الأكل والجلسة
 (()=>{
-const KX=-14,KZ=-16,MENU=[['🍔 برجر',5,0xc97a2b],['🍦 آيس كريم',3,0xffa6d5],['🧃 عصير',2,0xff8a1f]];
-B(5,1.2,3,0xff8a1f,KX,.6,KZ);B(5.3,.15,3.3,0xffffff,KX,1.27,KZ);
-[-2.4,2.4].forEach(x=>[-1.4,1.4].forEach(z=>C(.1,.1,2,0x8a5a35,KX+x,2.3,KZ+z)));
-for(let i=0;i<8;i++)B(.72,.25,3.8,i%2?0xffffff:0xff3b4e,KX-2.52+i*.72,3.4,KZ);
-sign('🍔 كشك الأكل',KX,4.5,KZ);
-const seats=[],solids=[];
-for(const tx of [-18,-14,-10]){const tz=-9.5;C(.8,.8,.12,0xffffff,tx,1,tz,scene,20);C(.12,.3,1,0x39415c,tx,.5,tz);solids.push([tx,tz,1]);
-  for(const s of [1,-1]){const z=tz+s*1.35;B(.8,.14,.8,0x8a5a35,tx,.5,z);B(.8,.9,.12,0x8a5a35,tx,1.05,z+s*.42);C(.1,.1,.45,0x39415c,tx,.22,z);
-    seats.push({x:WX+tx,z,rot:s>0?0:Math.PI,fz:z-s*.75})}}
-const food=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),mat(0xc97a2b));food.visible=false;scene.add(food);
-const box=document.createElement('div');box.style.cssText='position:absolute;z-index:5;bottom:170px;left:50%;transform:translateX(-50%);width:max-content;max-width:90%;display:none;text-align:center;background:var(--paper);color:var(--ink);border:3px solid #ffd84d;border-radius:18px;padding:8px';
+const KX=-14,KZ=-16,MENU=[['🍔','برجر',5],['🍦','آيس كريم',3],['🧃','عصير',2]];
+const grp=(p=scene)=>{const g=new THREE.Group();p.add(g);return g};
+const ball=(r,c,x,y,z,p)=>deco(new THREE.SphereGeometry(r,12,10),c,x,y,z,p);
+function make(i){const g=grp();
+  if(i===0){C(.28,.26,.1,0xd8953f,0,-.14,0,g);C(.31,.31,.07,0x6b3a1f,0,-.05,0,g);C(.33,.33,.03,0x55c24a,0,.01,0,g);C(.3,.3,.03,0xffd84d,0,.04,0,g);ball(.28,0xe5a24a,0,.08,0,g).scale.y=.6}
+  else if(i===1){C(.2,.02,.45,0xd8953f,0,-.2,0,g);ball(.21,0xffa6d5,0,.08,0,g);ball(.16,0xfff3d0,0,.31,0,g);ball(.06,0xff3b4e,0,.48,0,g)}
+  else{C(.18,.14,.46,0xff8a1f,0,0,0,g);C(.2,.2,.05,0xffffff,0,.25,0,g);C(.025,.025,.35,0x2fd06f,.06,.4,0,g).rotation.z=-.3}
+  return g}
+// الكشك
+B(5.6,.12,4.4,0x8a5a35,KX,.08,KZ);B(5,1.1,.8,0xff8a1f,KX,.6,KZ+1.1);B(5.3,.14,1.1,0xfff3e0,KX,1.22,KZ+1.1);
+for(let i=-2;i<=2;i++)B(.5,1.1,.05,0xffd84d,KX+i,.6,KZ+1.52);
+B(5,2.8,.2,0x2a9d8f,KX,1.5,KZ-1.5);
+[-2.45,2.45].forEach(x=>[-1.45,1.45].forEach(z=>C(.09,.09,3.2,0xffffff,KX+x,1.7,KZ+z)));
+for(let i=0;i<9;i++){const c=i%2?0xffffff:0xff3b4e;B(.62,.18,3.9,c,KX-2.48+i*.62,3.4,KZ);ball(.31,c,KX-2.48+i*.62,3.3,KZ+1.95).scale.set(1,.8,.4)}
+const lights=[];for(let i=0;i<11;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.09,8,6),new THREE.MeshBasicMaterial({color:0xfff3a0}));m.position.set(WX+KX-2.4+i*.48,3.02,KZ+2);scene.add(m);lights.push(m)}
+[0,1,2].forEach(i=>make(i).position.set(WX+KX-1.7+i*1.7,1.52,KZ+1.15));
+sign('🍔 مطعم السحاب 🍦',KX,4.4,KZ);
+const chef=avatar();outfit(chef,{w:[3,0,0,0]});chef.m.color.setHex(0xffffff);chef.car.visible=chef.board.visible=false;
+chef.g.position.set(WX+KX,.15,KZ);chef.g.rotation.y=Math.PI;const tag=label('👨‍🍳 الشيف سعيد');tag.position.y=2.7;chef.g.add(tag);
+// الطاولات والمظلات
+const seats=[],tables=[];
+[-19,-14,-9].forEach((tx,n)=>{const tz=-9.5;C(.85,.85,.1,0xffffff,tx,1,tz,scene,24);C(.12,.35,1,0x39415c,tx,.5,tz);C(.05,.05,2.4,0xffffff,tx,2.1,tz);
+  deco(new THREE.ConeGeometry(1.5,.6,8),[0xff3b6b,0x1fb6ff,0xffc52e][n],tx,3.4,tz);tables.push([tx,tz]);
+  for(const s of [1,-1]){const z=tz+s*1.4;B(.85,.14,.85,0xb5793f,tx,.5,z);B(.85,.8,.12,0xb5793f,tx,1.05,z+s*.44);
+    [-.3,.3].forEach(a=>[-.3,.3].forEach(b=>C(.06,.06,.45,0x39415c,tx+a,.22,z+b)));seats.push({x:WX+tx,z,rot:s>0?0:Math.PI,fz:z-s*.85})}});
+const box=document.createElement('div');box.style.cssText='position:absolute;z-index:5;bottom:170px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;display:none;text-align:center;background:var(--paper);color:var(--ink);border:3px solid #ffd84d;border-radius:18px;padding:8px;box-shadow:0 8px 24px #0006';
 $('game').appendChild(box);
-let seat=null,near=null,has=false,t0=0,bite=0;
-const sitB=btn('🪑 اقعد',()=>{if(!near)return;seat=near;riding=false;t0=performance.now();bite=0},box);
-for(const [name,price,color] of MENU)btn(name+' ★'+price,()=>{
-  if(has){say('كُل اللي معك أول 😄');return}if(wallet<price){say('ناقصك ★ '+(price-wallet));return}
-  wallet-=price;put('wallet',wallet);beep(784,.15);
-  food.material.color.setHex(color);food.scale.setScalar(1);has=true;say('اقعد على أي كرسي عشان تاكل 🪑')},box);
-const stop=()=>{seat=null;P.y=0};
-const shopB=[...box.children].filter(b=>b!==sitB);
+const title=document.createElement('div');title.textContent='👨‍🍳 وش تبي تاكل؟';box.appendChild(title);
+let seat=null,near=null,food=null,kind=0,order=0,t0=0,from=null,bites=0,cheer=0;
+const drop=()=>{if(food){scene.remove(food);free(food);food=null}order=0;bites=0};
+const shopB=MENU.map(([ic,name,price],i)=>btn(ic+' '+name+' ★'+price,()=>{
+  if(order||food){say('خلّص اللي معك أول 😄');return}if(wallet<price){say('ناقصك ★ '+(price-wallet));return}
+  wallet-=price;put('wallet',wallet);beep(784,.12);setTimeout(()=>beep(1047,.15),120);
+  kind=i;order=performance.now();pop(chef.g,'من عيوني! 🔥')},box));
+const sitB=btn('🪑 اقعد',()=>{if(!near)return;seat=near;riding=false;t0=performance.now();from={x:P.x,z:P.z,r:hero.rotation.y};beep(440,.1)},box);
+const stand=()=>{seat=null;pivot.rotation.x=0;P.y=0;P.vy=4};
+const ease=k=>k*k*(3-2*k),mix=(a,b,k)=>a+(b-a)*k;
 const tick=worldTick;worldTick=()=>{tick();
-  const now=performance.now();
-  const on=world&&playing&&P.x<WX+200;
-  if(!on){box.style.display='none';seat=null;has=false;food.visible=false;return}
-  const atShop=!seat&&Math.hypot(P.x-WX-KX,P.z-KZ-2.3)<2.2&&P.y<1;
-  near=!seat&&P.y<1?seats.find(c=>Math.hypot(P.x-c.x,P.z-c.z)<1.2):null;
-  shopB.forEach(b=>b.style.display=atShop?'':'none');sitB.style.display=near?'':'none';
-  box.style.display=atShop||near?'block':'none';food.visible=has;
-  if(seat&&(Math.abs(mx)+Math.abs(my)>.3||P.vy>3||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown)){stop();return}
+  const now=performance.now(),s=now/1000;
+  const on=world&&playing&&P.x<WX+200;chef.g.visible=world;
+  lights.forEach((m,i)=>m.visible=(i+(s*3|0))%3>0);
+  if(!on){box.style.display='none';if(seat){seat=null;pivot.rotation.x=0}drop();return}
+  // الشيف: يرحب، يطبخ، يسلّم
+  const d=Math.hypot(P.x-WX-KX,P.z-KZ-2.3),cooking=order&&now-order<1600;
+  chef.arms.forEach((g,i)=>{const k=i?1:-1;if(cooking)g.rotation.set(1.3+Math.sin(s*18+i*3)*.5,0,k*.2);else if(i&&d<5&&!order)g.rotation.set(0,0,2.5+Math.sin(s*8)*.35);else g.rotation.set(0,0,k*.25)});
+  chef.body.position.y=1+Math.sin(s*(cooking?14:2.5))*(cooking?.07:.03);
+  if(cooking&&Math.random()<.08){beep(150+Math.random()*80,.04,.04)}
+  if(order&&!cooking){if(!food){food=make(kind);pop(chef.g,'تفضل! 😋')}
+    const k=Math.min((now-order-1600)/600,1);food.position.set(mix(WX+KX,P.x+.55,k),mix(1.6,P.y+1,k)+Math.sin(k*Math.PI)*1.5,mix(KZ+1,P.z,k));food.rotation.y=k*12;
+    if(k===1){order=0;burst(0xffd84d,10);beep(988,.15);say('روح اقعد على كرسي 🪑')}}
+  near=!seat&&P.y<1?seats.find(c=>Math.hypot(P.x-c.x,P.z-c.z)<1.3):null;
+  const atShop=!seat&&!order&&!food&&d<2.2&&P.y<1;
+  title.style.display=atShop?'':'none';shopB.forEach(b=>b.style.display=atShop?'':'none');sitB.style.display=near?'':'none';
+  box.style.display=atShop||near?'block':'none';
+  if(seat&&(Math.abs(mx)+Math.abs(my)>.3||P.vy>3||keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown))stand();
   if(!seat){
-    if(has)food.position.set(P.x-Math.cos(hero.rotation.y)*-.55,P.y+1,P.z-Math.sin(hero.rotation.y)*.55);
-    for(const [x,z,r] of [...solids,[KX,KZ,0]]){const dx=P.x-WX-x,dz=P.z-z;
-      if(r){const d=Math.hypot(dx,dz);if(d<r&&d>0&&P.y<1){P.x=WX+x+dx/d*r;P.z=z+dz/d*r}}
-      else if(Math.abs(dx)<2.8&&Math.abs(dz)<1.8&&P.y<1.3){if(2.8-Math.abs(dx)<1.8-Math.abs(dz))P.x=WX+x+Math.sign(dx)*2.8;else P.z=z+(Math.sign(dz)||1)*1.8}}
+    for(const [x,z] of tables){const dx=P.x-WX-x,dz=P.z-z,r=Math.hypot(dx,dz);if(r<1&&r>0&&P.y<1){P.x=WX+x+dx/r;P.z=z+dz/r}}
+    const dx=P.x-WX-KX,dz=P.z-KZ;if(Math.abs(dx)<2.8&&Math.abs(dz)<1.9&&P.y<1.3){if(2.8-Math.abs(dx)<1.9-Math.abs(dz))P.x=WX+KX+Math.sign(dx)*2.8;else P.z=KZ+(Math.sign(dz)||1)*1.9}
+    if(food&&!order)food.position.set(P.x+Math.cos(hero.rotation.y)*.6,P.y+1+Math.sin(s*3)*.04,P.z-Math.sin(hero.rotation.y)*.6);
+    if(now<cheer)arms.forEach((g,i)=>g.rotation.set(0,0,(i?1:-1)*(2.6+Math.sin(s*14)*.25)));
     return}
-  P.x=seat.x;P.z=seat.z;P.y=.15;P.vy=0;hero.position.set(P.x,P.y,P.z);hero.rotation.y=seat.rot;
-  const e=(now-t0)/1000,up=has?Math.max(0,Math.sin(e*5)):0;
-  feet.forEach((f,i)=>f.position.set(i?.2:-.2,.3,-.5));
-  arms.forEach((g,i)=>g.rotation.set(i?1+up*1.2:.9,0,(i?1:-1)*.25));
-  if(!has)return;
-  food.position.set(seat.x,1.25+up*.45,seat.fz+(seat.z-seat.fz)*up*.6);food.scale.setScalar(Math.max(.25,1-e/7));
-  if((e*5/6.28|0)>bite){bite++;beep(220,.06,.06)}
-  if(e>7){has=false;food.visible=false;say('😋 بالعافية!')}
+  // الجلوس: نطة ناعمة ولفة على الكرسي
+  const k=ease(Math.min((now-t0)/700,1)),turn=Math.atan2(Math.sin(seat.rot-from.r),Math.cos(seat.rot-from.r));
+  P.x=mix(from.x,seat.x,k);P.z=mix(from.z,seat.z,k);P.y=.15*k+Math.sin(k*Math.PI)*.8;P.vy=0;
+  hero.position.set(P.x,P.y,P.z);hero.rotation.y=from.r+turn*k;
+  const c=((now-t0-700)/1500)%1,eating=food&&k===1,up=eating&&c<.55?Math.sin(c/.55*Math.PI):0,chew=eating&&c>=.55?Math.sin(s*22):0;
+  feet.forEach((f,i)=>f.position.set(i?.2:-.2,.18+.12*k+(food?0:Math.sin(s*3+i*3)*.05*k),-.5*k));
+  arms.forEach((g,i)=>g.rotation.set((i?.9+up*1.5:.8)*k,0,(i?1:-1)*.25-(i?up*.3:0)));
+  pivot.rotation.x=food?-up*.12+chew*.025:.08*k;
+  if(!food)return;
+  const hx=seat.x+(seat.rot?-.35:.35),hz=mix(seat.z,seat.fz,.55);
+  food.position.set(mix(hx,seat.x,up),mix(1.3,1.55,up),mix(hz,mix(seat.z,seat.fz,.5),up));food.rotation.set(up*(seat.rot?-.5:.5),0,0);
+  if(eating){const n=Math.floor((now-t0-700)/1500+.6);
+    if(n>bites){bites=n;food.scale.setScalar(Math.max(.15,1-n*.19));burst([0xe5a24a,0xffa6d5,0xff8a1f][kind],4);beep(kind===2?520:200,.08,.07);
+      if(n>=5){drop();cheer=now+1800;stand();burst(0xff5fa8,30);[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.15),i*100));say('😋 يمّي! بالعافية')}}}
 };
 })();
 </script>
