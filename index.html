@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="46">
+<meta name="game-version" content="47">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -89,17 +89,38 @@ button:active{transform:translateY(3px)}
 #tiles button{font-family:Lalezar,Tahoma,sans-serif!important;font-size:14px!important;line-height:1.25;padding:5px 2px!important;min-height:46px;background:#ffffff1f!important;color:#fff!important;border:2px solid #ffffff45!important;white-space:normal}
 #how{font-size:15px!important;padding:0!important}
 }
-#acc.owner{background:linear-gradient(135deg,#1d2350,#4b2ea8)!important;justify-content:flex-start!important;gap:8px!important;padding:10px 16px!important}
+/* لوحة الأونر */
+#acc.owner{background:radial-gradient(ellipse at 50% -10%,#5b2bbd,#1b1445 45%,#0a0c22 80%)!important;color:#fff;justify-content:flex-start!important;gap:10px!important;padding:0 12px 90px!important}
 #acc.owner:before{content:none}
-#acc .ohead{width:100%;max-width:760px;display:flex;justify-content:space-between;align-items:center;font-size:28px;color:#ffd84d}
-#acc .ohead button{width:auto;padding:4px 18px;font-size:17px;background:#ffffff2b;color:#fff;box-shadow:none;text-decoration:none}
-#acc .omsg{width:100%;max-width:760px;box-sizing:border-box;background:#0005;border-radius:12px;padding:5px;text-align:center;position:sticky;top:0;z-index:2}
-#acc .ogrid{width:100%;max-width:760px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
-#acc .own{background:#fff;color:#1d2350;border-radius:18px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;box-shadow:0 6px 0 #0004}
-#acc .own h3{width:100%;margin:0;font-weight:400;font-size:20px;text-align:center}
-#acc .own input{width:100%;padding:7px;font-size:16px;background:#eef0ff;box-shadow:none}
-#acc .own button{width:auto;flex:1 1 44%;padding:8px 4px;font-size:16px;box-shadow:0 4px 0 #0003;color:#1d2350;text-decoration:none}
-#acc .own button.y{background:#ffc52e}#acc .own button.g{background:#43d67c}#acc .own button.r{background:#ff7a88}#acc .own button.b{background:#7cd4ff}
+#acc.owner .ohead,#acc.owner .otabs,#acc.owner .ogrid{width:100%;max-width:900px;box-sizing:border-box}
+#acc.owner .ohead{display:flex;align-items:center;gap:8px;margin-top:10px;padding:10px 14px;border-radius:20px;background:linear-gradient(135deg,#ffe27a,#ffb000 55%,#ff7a3d);color:#2a1800;box-shadow:0 5px 0 #a8500a,0 10px 24px #ffb00040}
+#acc.owner .ohead b{flex:1;font-weight:400;font-size:24px;text-align:start}
+#acc.owner .obal{background:#2a1800;color:#ffd84d;border-radius:30px;padding:3px 12px;font-size:17px;white-space:nowrap}
+#acc.owner .ohead button{width:38px;height:38px;flex-shrink:0;padding:0;border-radius:50%;background:#fff;color:#2a1800;box-shadow:0 3px 0 #0004;text-decoration:none;font-size:18px}
+#acc.owner .otabs{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px;border-radius:0 0 20px 20px;background:#120f33f2;border:1px solid #ffffff1f;border-top:0}
+#acc.owner .otabs button{width:100%;min-width:0;margin:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;line-height:1.3;border:0;border-radius:14px;background:transparent;color:#b9b6e8;box-shadow:none;text-decoration:none;font-size:14px}
+#acc.owner .otabs button i{font-style:normal;font-size:22px}
+#acc.owner .otabs button.on{background:linear-gradient(160deg,#8b5cf6,#db2777);color:#fff;box-shadow:0 4px 0 #6b1747,0 0 16px #c04bd080}
+#acc.owner .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px;align-items:start}
+#acc.owner .own{--a:#38bdf8;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-width:0;padding:0 12px 14px;overflow:hidden;border-radius:20px;background:linear-gradient(#ffffff14,#ffffff08);border:1px solid #ffffff24;box-shadow:0 8px 20px #0006;color:#fff}
+#acc.owner .own[data-t="1"]{--a:#ffd23f}#acc.owner .own[data-t="2"]{--a:#f472b6}#acc.owner .own[data-t="3"]{--a:#fb7185}
+#acc.owner .own h3{width:auto;flex:1 0 calc(100% + 24px);margin:0 -12px 4px;padding:9px 14px;font-weight:400;font-size:19px;text-align:start;color:var(--a);background:linear-gradient(to left,color-mix(in srgb,var(--a) 28%,transparent),transparent);border-bottom:2px solid var(--a)}
+#acc.owner .own input,#acc.owner .own select{width:100%;box-sizing:border-box;margin:0;padding:9px 10px;font:16px Lalezar,Tahoma,sans-serif;text-align:center;border-radius:12px;border:2px solid #ffffff26;background:#0b0a24;color:#fff;box-shadow:none;outline:0}
+#acc.owner .own input:focus,#acc.owner .own select:focus{border-color:var(--a)}
+#acc.owner .own input::placeholder{color:#8f8cc0}
+#acc.owner .own input[type=color]{height:42px;padding:4px}
+#acc.owner .own button{width:auto;flex:1 1 calc(50% - 4px);min-width:0;margin:0;padding:8px 6px;font-size:15px;line-height:1.35;border:0;border-radius:12px;color:#14102e;text-decoration:none;box-shadow:0 4px 0 var(--s,#0005)}
+#acc.owner .own button:active{transform:translateY(3px);box-shadow:none}
+#acc.owner .own button.y{background:linear-gradient(#ffe27a,#ffb81f);--s:#b06f00}
+#acc.owner .own button.g{background:linear-gradient(#7af0a6,#2fce6c);--s:#14803f}
+#acc.owner .own button.r{background:linear-gradient(#ff8f9c,#f4495f);color:#fff;--s:#a81f35}
+#acc.owner .own button.b{background:linear-gradient(#9fe2ff,#3fbcf5);--s:#1476a8}
+#acc.owner .own .list{width:100%;max-width:none;gap:6px}
+#acc.owner .own .list:empty{display:none}
+#acc.owner .own .list>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;font-size:15px;border-radius:10px;background:#0b0a24aa;border-inline-start:3px solid var(--a);overflow-wrap:anywhere}
+#acc.owner .own .list>div button{flex:0 0 auto;padding:4px 14px}
+#acc.owner .omsg{position:fixed;bottom:14px;left:12px;right:12px;z-index:5;max-width:520px;margin:0 auto;box-sizing:border-box;padding:11px 16px;text-align:center;font-size:17px;border-radius:16px;background:#fff;color:#1b1445;border:3px solid #ffd23f;box-shadow:0 10px 30px #000a}
+#acc.owner .omsg:empty{display:none}
 #modes button+button+button{background:#38bdf8!important;box-shadow:0 5px 0 #0369a1}
 @media (orientation:landscape){#modes{display:grid!important;grid-template-columns:1fr 1fr;gap:0 8px}#modes button{font-size:17px!important}#modes button+button+button{grid-column:1/-1}}
 #wbar{position:absolute;bottom:62px;left:0;right:0;display:none;justify-content:center;gap:10px;pointer-events:none}
@@ -1268,8 +1289,9 @@ async function claim(){const j=await call(GRANTS+ses.user+'/list',{headers:await
     await special(d.fields||{});
     if(n){change(n);say((n>0?'🎁 جاك ★ ':'➖ انخصم منك ★ ')+Math.abs(n))}}}
 function showOwner(){open_('owner');box.className='owner';
-  const head=el('div','',null,box,'ohead');el('b','👑 لوحة الأونر',null,head);el('button','✕ رجوع',close,head);
-  const n=el('div','رصيدك ★ '+wallet,null,box,'omsg'),grid=el('div','',null,box,'ogrid');
+  const head=el('div','',null,box,'ohead');el('b','👑 لوحة الأونر',null,head);const bal=el('span','★ '+wallet,null,head,'obal');el('button','✕',close,head).setAttribute('aria-label','رجوع');
+  const n=el('div','',null,box,'omsg'),grid=el('div','',null,box,'ogrid');
+  n.onclick=()=>{if(!n.textContent.includes('الكود'))n.textContent=''};new MutationObserver(()=>bal.textContent='★ '+wallet).observe(n,{childList:true});
   const card=title=>{const c=el('div','',null,grid,'own');el('h3',title,null,c);return c};
   const input=(c,ph,type)=>{const i=field(ph,type);c.append(i);return i};
   const act=(c,text,fn,cls)=>el('button',text,async()=>{n.textContent='لحظة...';try{n.textContent=await fn()||'تم ✓'}catch(e){n.textContent=oops(e)}},c,cls);
@@ -1338,9 +1360,6 @@ function applyLive(v,n){try{sales=JSON.parse(v('sales'))||{}}catch(e){sales={}}
   if(!was[0]&&evOn('moon'))say('🌙 حدث: جاذبية القمر في العالم المفتوح');if(!was[1]&&evOn('speed'))say('⚡ حدث: سرعة خارقة في العالم المفتوح');
   window.maint=ses&&ses.user===OWNER?'':v('maint').slice(0,100);if(window.maint&&net){leave();say('🛠️ '+window.maint)}applySales()}
 setInterval(applySales,1000);setInterval(()=>{if(ses&&!blocked&&!document.hidden)live()},30000);
-const css=document.createElement('style');css.textContent=`#acc.owner{background:radial-gradient(circle at top,#4c1d95,#0b1030 70%)!important;color:#fff}
-#acc.owner .own{background:linear-gradient(160deg,#1e1b4b,#312e81)!important;color:#fff;border:2px solid #ffd23f!important;border-radius:18px;padding:12px;box-shadow:0 0 18px #ffd23f66}
-#acc.owner h3{color:#ffd23f;text-shadow:0 0 10px #ffb000}#acc.owner select{font:16px Tahoma;padding:8px;border-radius:10px;width:100%}`;document.head.append(css);
 function ownerExtra(card,act,input,n){
   const menu=(c,list)=>{const m=el('select','',null,c);for(const [val,text] of list)el('option',text,null,m).value=val;return m};
   const all=f=>Object.entries(orig).filter(([id,o])=>!/\D0$/.test(id)&&f(o[2])).map(([id,o])=>[id,items[id.replace(/\d+$/,'')][0]+': '+o[1]]);
@@ -1492,10 +1511,7 @@ function ownerPro(card,act,input,grid){
   setTimeout(()=>tabs(grid),0)}
 function tabs(grid){const T=[['👤 اللاعبين',/اللاعب|النجوم|الحظر|المحظورين|بطاقة|إهداء|طرد|الألقاب|المتصلين/],['🛒 المتجر',/عرض|التخفيضات|العروض|كود|الهدية/],['🎉 الأحداث',/أحداث|العالم|عد تنازلي|ألعاب نارية|جدولة|مسابقة|تصويت|إعلان|للجميع/],['🛡️ الإدارة',/./]];
   const bar=document.createElement('div');bar.className='otabs';grid.before(bar);const cards=[...grid.children],of=c=>{const t=c.querySelector('h3').textContent;if(/متصدرين|المتصدرين|إحصائيات|البلاغات|الصيانة|سجل/.test(t))return 3;return T.findIndex(x=>x[1].test(t))};
-  const show=i=>{cards.forEach(c=>c.style.display=of(c)===i?'':'none');[...bar.children].forEach((b,j)=>b.classList.toggle('on',i===j))};T.forEach(([t],i)=>el('button',t,()=>show(i),bar));show(0)}
-css.textContent+=`#acc.owner .otabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;box-sizing:border-box;padding:8px;background:#1a0f3d}
-#acc.owner .otabs button{margin:0;min-width:0;width:100%;box-sizing:border-box;padding:10px 4px;border-radius:14px;border:2px solid #7c3aed;background:#1e1b4b;color:#fff;font-size:17px}#acc.owner .otabs button.on{background:linear-gradient(135deg,#f59e0b,#db2777);border-color:#fff;box-shadow:0 0 14px #ffd23f}
-#acc.owner .own input,#acc.owner .own select{width:100%;box-sizing:border-box;border-radius:12px;margin:4px 0}#acc.owner .own button{border-radius:14px;margin:4px 2px;box-shadow:0 3px 0 #0006}#acc.owner .own h3{margin:0 0 8px;border-bottom:1px solid #ffd23f66;padding-bottom:6px}#acc.owner .list div{background:#ffffff14;border-radius:10px;padding:6px;margin:4px 0}`;
+  const show=i=>{cards.forEach(c=>c.style.display=of(c)===i?'':'none');[...bar.children].forEach((b,j)=>b.classList.toggle('on',i===j))};cards.forEach(c=>c.dataset.t=of(c));T.forEach(([t],i)=>{const b=el('button','',()=>{show(i);bar.parentNode.scrollTop=0},bar),[icon,...name]=t.split(' ');el('i',icon,null,b);el('span',name.join(' '),null,b)});show(0)}
 // أكواد الاستبدال (كل كود مرة وحدة لكل اللاعبين)
 const USED=DOC.replace('/saves/','/redeemed'),CODE=DOC.replace('/saves/','/codes/');
 const hashOf=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,'0')).join('');
