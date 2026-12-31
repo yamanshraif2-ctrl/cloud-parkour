@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="77">
+<meta name="game-version" content="78">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -219,6 +219,8 @@ button:active{transform:translateY(3px)}
 #acc.auth.new .pane button.main{background:#2fd06f;box-shadow:0 5px 0 #15803d}
 #acc.auth button.swap{background:#fff;color:#1d2350;box-shadow:none;font-size:17px}
 #acc.auth button.guest{background:none;color:#fff;box-shadow:none;text-decoration:underline;font-size:16px;padding:2px}
+#acc.auth .big{width:100%;font-size:26px;padding:13px;margin:4px 0}#acc.auth button.join{background:#2fd06f;color:#1d2350;box-shadow:0 6px 0 #15803d}#acc.auth button.log{background:#fff;color:#1d2350;box-shadow:0 6px 0 #9aa3d9}#acc.auth .side p{font-size:18px}
+#acc.auth button.back{width:auto;align-self:flex-start;background:#eef0ff;color:#1d2350;box-shadow:none;font-size:15px;padding:4px 12px}#acc.auth .cap{font-weight:400;font-size:16px;text-align:start}#acc.auth small{font-size:13px;text-align:start;min-height:16px}#acc.auth .pane button.swap{background:none;box-shadow:none;text-decoration:underline;font-size:16px}
 </style>
 <script>window.kfmt=v=>{const n=Number(v);if(!isFinite(n))return v;for(const [d,u] of [[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'k']])if(Math.abs(n)>=d)return Math.trunc(n/(d/10))/10+u;return String(n)};</script>
 <script src="three.min.js"></script><script src="mqtt.min.js"></script><script>
@@ -1694,24 +1696,35 @@ function show(){const my=open_('me');
     el('button','👥 أصحابي',showFriends);
     el('button','تسجيل خروج',async()=>{try{if(!await commit())return}catch(e){n.textContent='ما انحفظ تقدمك، شغّل النت قبل الخروج';return}ses=null;KEYS.concat('ses','synced').forEach(x=>ls.removeItem(x));location.reload()});
     el('button','رجوع',close);return}
-  authScreen(false)}
-// شاشتين: دخول، وحساب جديد
-function authScreen(isNew,name){open_('me');box.className='auth'+(isNew?' new':'');
-  const wrap=el('div','',null,box,'wrap'),side=el('div','',null,wrap,'side'),pane=el('div','',null,wrap,'pane');
-  el('h1','قفزة السحاب',null,side);const hop=el('div','',null,side,'hop');for(let i=0;i<3;i++)el('i','',null,hop);
-  el('h2',isNew?'حساب جديد':'تسجيل الدخول',null,pane);
-  const make=(ph,type,auto)=>{const i=field(ph,type);i.autocomplete=auto;i.setAttribute('autocapitalize','none');pane.append(i);return i};
-  const u=make('اليوزر (إنجليزي)','text','username');u.maxLength=16;u.value=name||'';
-  const p=make('كلمة السر','password',isNew?'new-password':'current-password');
-  const p2=isNew?make('أعد كلمة السر','password','new-password'):null;
+  authScreen(null)}
+// شاشة ترحيب، وبعدها صفحة لإنشاء الحساب وصفحة للدخول
+function authScreen(isNew,name){open_('me');const home=isNew===null;box.className='auth'+(home?' home':isNew?' new':'');
+  const wrap=el('div','',null,box,'wrap');
+  if(home){const side=el('div','',null,wrap,'side');
+    el('h1','قفزة السحاب',null,side);const hop=el('div','',null,side,'hop');for(let i=0;i<3;i++)el('i','',null,hop);
+    el('p','اقفز، نافس، والعب مع أصحابك',null,side);
+    el('button','إنشاء حساب',()=>authScreen(true),side,'big join');
+    el('button','تسجيل الدخول',()=>authScreen(false),side,'big log');
+    el('button','العب بدون حساب',()=>close(),side,'guest');return}
+  const pane=el('div','',null,wrap,'pane');
+  el('button','→ رجوع',()=>{if(!busy)authScreen(null)},pane,'back');
+  el('h2',isNew?'إنشاء حساب':'تسجيل الدخول',null,pane);
+  const make=(title,ph,type,auto)=>{el('b',title,null,pane,'cap');const i=field(ph,type);i.autocomplete=auto;i.setAttribute('autocapitalize','none');pane.append(i);return i};
+  const u=make('اليوزر','حروف إنجليزي أو أرقام','text','username');u.maxLength=16;u.value=name||'';
+  const uh=isNew?el('small','',null,pane):null;
+  const p=make('كلمة السر',isNew?'6 خانات على الأقل':'كلمة السر','password',isNew?'new-password':'current-password');
+  const ph=isNew?el('small','',null,pane):null;
+  const p2=isNew?make('تأكيد كلمة السر','اكتبها مرة ثانية','password','new-password'):null;
   const lab=el('label','',null,pane),eye=el('input','',null,lab);eye.type='checkbox';lab.append('إظهار كلمة السر');
   eye.onchange=()=>{for(const i of [p,p2])if(i)i.type=eye.checked?'text':'password'};
-  const n=el('p',isNew?'الحساب الجديد يبدأ من الصفر. كلمة السر 6 على الأقل':'',null,pane);
+  const n=el('p',isNew?'الحساب الجديد يبدأ من الصفر':'',null,pane);
   const go=async()=>{if(busy)return;if(p2&&p.value!==p2.value){n.textContent='كلمتين السر ما تطابقوا';return}
     busy=true;n.textContent='لحظة...';try{await enter(u.value,p.value,isNew)}catch(e){ses=null;n.textContent=why(e)}busy=false};
   el('button',isNew?'إنشاء الحساب':'دخول',go,pane,'main');
-  el('button',isNew?'عندي حساب، أبي أدخل':'ما عندي حساب، سوّ حساب جديد',()=>{if(!busy)authScreen(!isNew,u.value)},side,'swap');
-  el('button','العب بدون حساب',()=>{if(!busy)close()},side,'guest')}
+  el('button',isNew?'عندك حساب؟ سجل دخول':'جديد هنا؟ سوّ حساب',()=>{if(!busy)authScreen(!isNew,u.value)},pane,'swap');
+  if(isNew){const mark=(e,v,ok,good,bad)=>{e.textContent=v?(ok?'✓ '+good:'✗ '+bad):'';e.style.color=ok?'#15803d':'#b91c1c'};
+    const check=()=>{const x=u.value.trim().toLowerCase();mark(uh,x,NAME.test(x),'شكل اليوزر صح','من 3 إلى 16 (إنجليزي أو أرقام أو _)');mark(ph,p.value,p.value.length>=6,'طول كلمة السر مناسب','قصيرة')};
+    u.oninput=p.oninput=check;check()}}
 // طلبات الصداقة
 const drop=async(to,from)=>call(INBOX+to+'/from/'+from,{method:'DELETE',headers:await auth()});
 const send=async(to,type)=>call(INBOX+to+'/from/'+ses.user,await json({type:S(type)}));
