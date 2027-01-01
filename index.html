@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="87">
+<meta name="game-version" content="88">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -2414,6 +2414,50 @@ room_.append(online);online.style.display='block';online.style.color='#fff';
 btn('→ رجوع للخرائط',showList,room_);
 const obtn=[...menu.querySelectorAll('button')].find(b=>b.textContent.includes('أونلاين'));
 if(obtn)obtn.onclick=()=>{showList();mapsP.style.display='flex'};
+
+// v88: واجهة أونلاين جديدة + منع اللعب بدون نت
+{
+const css=el('style',document.head,`
+#mp{background:radial-gradient(circle at 50% 0,#4f6bff 0,#232a63 45%,#0d1030 100%)!important;justify-content:flex-start!important;overflow-y:auto!important;padding:calc(18px + env(safe-area-inset-top,0px)) 14px 28px!important;gap:14px!important}
+#mp>*{flex:none}
+.mp-head{text-align:center;color:#fff;font:34px Lalezar,Tahoma;text-shadow:0 4px 0 #0006}
+.mp-pill{display:inline-block;margin-top:4px;padding:4px 14px;border-radius:99px;background:#ffffff1f;font:bold 13px Tahoma;text-shadow:none}
+.mp-card{border:1px solid #ffffff40!important;border-radius:24px!important;padding:10px 10px 16px!important;background:linear-gradient(#ffffff26,#ffffff0d)!important;color:#fff!important;box-shadow:0 12px 28px #0007;transition:transform .12s}
+.mp-card:active{transform:scale(.96)}
+.mp-card span{color:#fff!important}
+.mp-card span:first-of-type{color:#ffd84d!important}
+.mp-card svg{border-radius:18px!important}
+#mp .mp-room button:not(.mp-card){min-height:50px;width:100%;border:0!important;border-radius:16px!important;font:22px Lalezar,Tahoma!important;color:#1d2350!important;background:linear-gradient(#ffe781,#ffb627)!important;box-shadow:0 5px 0 #b56b00;margin:4px 0}
+#mp .mp-room input{width:100%;box-sizing:border-box;text-align:center;font:bold 24px Tahoma;letter-spacing:8px;padding:10px;border-radius:16px;border:2px solid #ffffff55;background:#0006;color:#fff;margin:6px 0}
+#net-off{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;font:16px Tahoma;background:#0d1030f2}
+#net-off b{font:32px Lalezar,Tahoma;color:#ffd84d}
+#net-off button{width:min(280px,100%);padding:13px;border:0;border-radius:16px;font:20px Lalezar,Tahoma;background:#ffd84d;color:#1d2350}
+#net-off button+button{background:#ffffff22;color:#fff}
+`);
+mapsP.id='mp';room_.classList.add('mp-room');
+[...list.querySelectorAll('button')].forEach(b=>b.classList.add('mp-card'));
+const head=el('div',undefined,'');head.className='mp-head';head.textContent='🌐 اللعب أونلاين';
+el('br',head);el('span',head,'🟢 متصل').className='mp-pill';mapsP.prepend(head);
+const off=el('div',document.body);off.id='net-off';
+el('div',off,'📡','font-size:64px');el('b',off,'ما في إنترنت');
+el('div',off,'الأونلاين يحتاج نت. شغّل الواي فاي أو البيانات وحاول مرة ثانية.');
+const retry=el('button',off,'🔄 حاول مرة ثانية'),back=el('button',off,'🏠 رجوع للقائمة');
+let fails=0,held=false,checking=false;
+const ping=async()=>{if(navigator.onLine===false)return false;const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);
+  try{await fetch('https://www.gstatic.com/generate_204?t='+Date.now(),{mode:'no-cors',cache:'no-store',signal:c.signal});return true}catch(e){return false}finally{clearTimeout(t)}};
+const inOnline=()=>!!net||mapsP.style.display==='flex'||(arena&&$('start').style.display==='none');
+const block=()=>{if(playing){held=true;playing=false}off.style.display='flex'};
+const unblock=()=>{off.style.display='none';if(held){held=false;playing=true}};
+const check=async now=>{if(checking)return;if(!inOnline()&&off.style.display!=='flex')return;checking=true;
+  const ok=await ping();checking=false;fails=ok?0:fails+1;
+  if(ok)unblock();else if((now||fails>1)&&inOnline())block()};
+retry.onclick=()=>check(true);
+back.onclick=()=>{held=false;off.style.display='none';leave();closeAll();home.click()};
+addEventListener('offline',()=>{if(inOnline())block()});
+addEventListener('online',()=>check(true));
+setInterval(()=>check(false),4000);
+if(obtn){const open=obtn.onclick;obtn.onclick=async()=>{open();if(!await ping())block()}}
+}
 // --- الدخول والخروج ---
 function respawnA(){P.x=A;P.y=1;P.z=4;P.vy=0;ground=null;yaw=0;P.sx=P.sz=0;hero.rotation.y=0}
 async function enterArena(){if(arenaBusy)return;arenaBusy=true;closeAll();
