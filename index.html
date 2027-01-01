@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="86">
+<meta name="game-version" content="87">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -877,8 +877,8 @@ const menu=document.createElement('div'),online=document.createElement('div'),no
 function raceWin(){if(!raceStart)return;myFinish=(performance.now()-raceStart)/1000;const peers=net.peers().filter(q=>!q.sameTab&&typeof q.presence.n==='string');
   prize=peers.length?[100,60,40][peers.filter(q=>q.presence.f>0&&q.presence.f<myFinish).length]||20:0;wallet+=prize;put('wallet',wallet);raceStart=0}
 function leave(){raceStart=0;myFinish=0;prize=0;$('info').style.whiteSpace='';if(net)net.leave().catch(()=>{});net=null;others.forEach(o=>scene.remove(o.g));others.clear();board.style.display='none'}
-btn('العب أوفلاين (لحالك)',()=>{leave();online.style.display='none';$('play').click()},menu);
-btn('العب أونلاين (مع أصحابك)',()=>{online.style.display='block';note.textContent=room?'':'تأكد إن النت شغال.'},menu);
+btn('العب أوفلاين (لحالك)',()=>{leave();$('play').click()},menu);
+btn('العب أونلاين (مع أصحابك)',()=>{},menu);
 // سيرفرات: الحد الأقصى 6 لاعبين
 const MAX=6,SERVERS=30;let myT=0,worldAuto=false,worldBusy=false;
 const count=n=>n.peers().filter(q=>typeof q.presence.n==='string').length;
@@ -894,12 +894,13 @@ async function joinWorld(){if(net||worldBusy)return;if(window.maint){say('🛠�
 // لو دخل أكثر من 6 بنفس اللحظة، آخر واحد ينتقل
 function overflow(){if(!myT||net.peers().filter(q=>q.presence.t<myT).length<MAX)return false;const w=world;leave();
   if(w){if(worldAuto)joinWorld();else say('الروم ممتلئ (6/6)')}else{say('الروم ممتلئ (6/6)')}return true}
-async function enter(c,joining_){if(!room){note.textContent='الأونلاين مو متاح هنا';return}
+async function enter(c,joining_,pub){if(!room){note.textContent='الأونلاين مو متاح هنا';return}
   if(Date.now()<+(localStorage.getItem('kick')||0)){note.textContent='🚪 انطردت من الأونلاين، جرب بعد شوي';return}
   if(window.maint){note.textContent='🛠️ '+window.maint;return}
   if(joining)return;joining=true;note.textContent='جاري الدخول...';
-  try{leave();won=false;net=await probe('r-'+c);if(!net){note.textContent='الروم ممتلئ (6/6)';joining=false;return}code=c;note.textContent='';online.style.display='none';
-    $('play').click();cp=0;fromStart=true;spawn();raceStart=performance.now();say(joining_&&!count(net)?'ما في حدا بالروم، تأكد من الرمز':'رمز الروم: '+c)}
+  try{leave();won=false;const names=pub?Array.from({length:SERVERS},(_,i)=>'p'+(i+1)):[c];
+    for(const k of names){net=await probe('r-'+k);if(net){c=pub?'سيرفر '+k.slice(1):k;break}}if(!net){note.textContent='الروم ممتلئ (6/6)';joining=false;return}code=c;note.textContent='';mapsP.style.display='none';
+    $('play').click();cp=0;fromStart=true;spawn();raceStart=performance.now();say(pub?'🌐 دخلت '+c:joining_&&!count(net)?'ما في حدا بالروم، تأكد من الرمز':'رمز الروم: '+c)}
   catch(e){note.textContent='ما قدرنا ندخل الروم، حاول مرة ثانية'}
   joining=false}
 btn('سوّ روم جديد',()=>enter(String(Math.floor(1000+Math.random()*9000))),online);
@@ -1355,7 +1356,7 @@ const skate=btn('🛹 اركب',()=>{riding=!riding;burst(0xffd84d,14);beep(660,
 $('game').insertBefore(wbar,$('start'));bar2.id='emo';board.id='board';
 async function enterWorld(){try{ac=ac||new AudioContext()}catch(e){}leave();fbS[0]=fbS[1]=0;fbShow();world=true;riding=false;won=false;playing=true;fromStart=false;falls=0;seen=0;myIt=0;topIt=0;spawn();$('start').style.display='none';say('🌍 أهلاً في العالم المفتوح');
   await joinWorld()}
-btn('🌍 العالم المفتوح',enterWorld,menu);
+btn('🌍 العالم المفتوح',()=>enterWorld(),menu);
 let wt=performance.now(),fk=1;
 function worldTick(){const wn=performance.now();fk=Math.min((wn-wt)/1000,.05)*60;wt=wn;shopTick();$('game').classList?.toggle?.('world',world);wbar.style.display=world&&playing?'flex':'none';mine2.visible=riding;parked.visible=pring.visible=!riding;prog.style.display=world?'none':'';
   if(!riding){pivot.rotation.y=0}
@@ -2387,7 +2388,7 @@ const atkB=el('button',$('game'),'⚔️','position:absolute;z-index:4;width:76p
 atkB.onpointerdown=e=>{e.preventDefault();e.stopPropagation();atkB.animate&&atkB.animate([{transform:'scale(.85)'},{transform:'scale(1)'}],150);attack()};
 addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;if(ev.code==='KeyJ')attack()});
 // --- قائمة الخرائط ---
-const mapsP=el('div',$('game'),'','position:absolute;inset:0;z-index:8;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#141a3ce6;padding:22px;text-align:center');
+const mapsP=el('div',document.body,'','position:absolute;position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;overflow-y:auto;touch-action:pan-y;background:#141a3cf7;padding:64px 22px 30px;text-align:center');
 const closeX=el('button',mapsP,'✖','position:absolute;top:14px;left:14px;width:44px;height:44px;border-radius:50%;border:2px solid #ffd84d;background:#141a3cd9;color:#fff;font-size:19px');
 closeX.onclick=()=>mapsP.style.display='none';
 el('h2',mapsP,'🗺️ اختر خريطتك','font:38px Lalezar,Tahoma;color:#ffd84d;margin:0;text-shadow:0 4px 0 #c2410c');
@@ -2395,11 +2396,24 @@ const card=(icon,title,desc,btxt,fn,dim)=>{const c=el('div',mapsP,'','width:min(
   el('div',c,icon+' '+title,'font:27px Lalezar,Tahoma;color:'+(dim?'#888':'#b45309'));
   el('div',c,desc,'font:15px Tahoma;line-height:1.65;opacity:.92');
   if(fn)btn(btxt,fn,c);return c};
-card('⚔️','حرب السيوف','اطلع من المنطقة الآمنة واجمع ⏳ الوقت — كل ما بعّدت، تجمع أسرع! اشترِ سيوفاً أقوى، وسارق وقت خصومك 😈','ادخل الحرب',()=>enterArena());
-card('🏃','باركور قفزة السحاب','سابق أصحابك على المراحل في غرف خاصة برمز سري','غرف الأصحاب',()=>{mapsP.style.display='none';online.style.display='block';note.textContent=room?'':'تأكد إن النت شغال.'});
-card('🔒','خريطة جديدة…','قريباً إن شاء الله',null,true);
+const art=body=>'<svg viewBox="0 0 320 130" style="display:block;width:100%;border-radius:12px">'+body+'</svg>';
+const sword=(x,r,c)=>'<g transform="translate('+x+' 62) rotate('+r+')"><path d="M-7 22V-42L0-54 7-42V22Z" fill="'+c+'" stroke="#1d2350" stroke-width="3"/><path d="M-20 22H20V31H-20ZM-5 31H5V50H-5Z" fill="#ffd84d" stroke="#1d2350" stroke-width="3"/></g>';
+const ARENA=art('<rect width="320" height="130" fill="#7c2d3a"/><circle cx="160" cy="52" r="62" fill="#f97316"/><path d="M0 92H320V130H0Z" fill="#3b1f2b"/><ellipse cx="160" cy="108" rx="70" ry="13" fill="#35c46a"/>'+sword(138,38,'#e5edf7')+sword(182,-38,'#7ef9ff'));
+const PARK=art('<rect width="320" height="130" fill="#7cc8ff"/><g fill="#fff"><ellipse cx="60" cy="30" rx="34" ry="12"/><ellipse cx="220" cy="112" rx="70" ry="16"/></g><g stroke="#1d2350" stroke-width="3"><path d="M18 96h58v16H18z" fill="#35c46a"/><path d="M106 78h52v15h-52z" fill="#ffb300"/><path d="M188 60h48v15h-48z" fill="#ff5fa8"/><path d="M262 44h44v15h-44z" fill="#8b6cff"/><path d="M290 44V10" fill="none"/><path d="M290 10l-28 8 28 10z" fill="#e02b3c"/><path d="M124 42h18v22h-18z" fill="#ff7043"/><circle cx="133" cy="33" r="10" fill="#fff"/></g>');
+const row=()=>{const c=el('div',mapsP,'','width:min(370px,100%);flex:none;display:flex;flex-direction:column;gap:14px');return c};
+const list=row(),room_=row();
+const mapCard=(pic,title,desc,fn)=>{const c=el('button',list,'','display:flex;flex-direction:column;gap:6px;width:100%;padding:8px 8px 12px;border-radius:18px;border:3px solid #ffd84d;background:var(--paper);color:var(--ink);text-align:center;cursor:pointer;box-shadow:0 6px 0 #c2410c');
+  c.innerHTML=pic;el('span',c,title,'font:26px Lalezar,Tahoma;color:#b45309');el('span',c,desc,'font:14px Tahoma;line-height:1.5');c.onclick=fn};
+const showList=()=>{list.style.display='flex';room_.style.display='none'};
+mapCard(ARENA,'⚔️ حرب السيوف','اجمع الوقت، اشترِ سيوف أقوى، وقاتل اللاعبين',()=>enterArena());
+mapCard(PARK,'🏃 باركور قفزة السحاب','اقفز بين المنصات وسابق اللاعبين للعلم',()=>{list.style.display='none';room_.style.display='flex';note.textContent=room?'':'تأكد إن النت شغال.'});
+el('div',list,'🔒 خريطة جديدة… قريباً','font:18px Lalezar,Tahoma;color:#9aa0c0;border:3px dashed #666b;border-radius:16px;padding:12px');
+el('div',room_,'','').innerHTML=PARK;
+btn('🌐 العب عام',()=>enter('',false,true),room_);
+room_.append(online);online.style.display='block';online.style.color='#fff';
+btn('→ رجوع للخرائط',showList,room_);
 const obtn=[...menu.querySelectorAll('button')].find(b=>b.textContent.includes('أونلاين'));
-if(obtn)obtn.onclick=()=>{mapsP.style.display='flex'};
+if(obtn)obtn.onclick=()=>{showList();mapsP.style.display='flex'};
 // --- الدخول والخروج ---
 function respawnA(){P.x=A;P.y=1;P.z=4;P.vy=0;ground=null;yaw=0;P.sx=P.sz=0;hero.rotation.y=0}
 async function enterArena(){if(arenaBusy)return;arenaBusy=true;closeAll();
