@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="83">
+<meta name="game-version" content="84">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -175,6 +175,120 @@ button:active{transform:translateY(3px)}
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(600deg)}}
 @keyframes zoom{from{opacity:0;transform:scale(.2) rotate(-12deg)}70%{transform:scale(1.12)}}
 @media (orientation:portrait){#shop .store{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 42% auto auto minmax(0,1fr);grid-template-areas:"head" "side" "tabs" "tools" "cards"}#shop .tabs{flex-direction:row;overflow-x:auto;overflow-y:hidden;touch-action:pan-x}#game #shop .store .tabs button{flex:0 0 54px}}
+
+/* Cloud Parkour Shop v84 — visual refresh */
+#shop .store{
+  --glow:#8b6cff;
+  background:
+    radial-gradient(ellipse at 50% 8%,#7c3aed38,transparent 42%),
+    radial-gradient(circle at 85% 90%,#0ea5e933,transparent 35%),
+    linear-gradient(145deg,#101638 0%,#090d25 58%,#171033 100%);
+  gap:10px;padding:10px;
+}
+#shop .head{
+  padding:8px 11px;border:1px solid #ffffff20;border-radius:18px;
+  background:linear-gradient(110deg,#ffffff12,#ffffff05);
+  box-shadow:0 8px 24px #0003;backdrop-filter:blur(12px);
+}
+#shop .title{
+  font-size:clamp(21px,3vw,30px);
+  text-shadow:0 3px 18px #ffb21f35;
+}
+#shop .coins{
+  font-size:clamp(14px,2vw,19px);padding:5px 14px;
+  background:linear-gradient(135deg,#392500,#17100a);
+  box-shadow:inset 0 1px #fff5,0 0 20px #ffd84d35;
+}
+#shop .side{
+  padding:10px;border:1px solid #ffffff18;border-radius:22px;
+  background:linear-gradient(155deg,#ffffff12,#ffffff05);
+  box-shadow:0 12px 30px #0003;backdrop-filter:blur(10px);
+}
+#shop .stage{min-height:150px}
+#shop .rays{opacity:.72}
+#shop .label{font-size:clamp(17px,2.2vw,21px);text-shadow:0 2px 12px #0008}
+#shop .label em{padding:2px 12px;font-size:12px;box-shadow:0 0 16px color-mix(in srgb,var(--glow) 45%,transparent)}
+#shop .tabs{
+  padding:5px;border:1px solid #ffffff18;border-radius:20px;
+  background:#ffffff08;scrollbar-width:thin;
+}
+#game #shop .store .tabs button{
+  min-height:55px;border:1px solid #ffffff0d!important;
+  background:linear-gradient(145deg,#ffffff12,#ffffff05);
+  transition:transform .18s ease,background .18s ease,box-shadow .18s ease;
+}
+#game #shop .store .tabs button.sel{
+  background:linear-gradient(145deg,#a78bfa,#7c3aed 55%,#db2777);
+  box-shadow:0 5px 16px #8b5cf655,inset 0 1px #ffffff55;
+  transform:translateY(-1px);
+}
+#shop .tools{
+  padding:5px 7px;border:1px solid #ffffff16;border-radius:15px;
+  background:#ffffff0b;
+}
+#game #shop .store .filter{
+  padding:5px 12px;border:1px solid #ffffff15!important;
+  transition:transform .15s ease,filter .15s ease;
+}
+#game #shop .store .filter.sel{background:linear-gradient(135deg,#34d399,#16a34a);color:#052e20!important}
+#shop .progress{color:#dce4ff;font-size:12px}
+#shop .progress i{background:#ffffff20;height:7px}
+#shop .cards{
+  padding:8px 6px 16px;gap:11px;
+  scrollbar-width:thin;scrollbar-color:#8b6cff66 transparent;
+}
+#game #shop .store .item{
+  overflow:hidden;min-height:126px;padding:7px 5px 9px;
+  border-radius:17px!important;
+  background:
+    radial-gradient(circle at 50% 25%,color-mix(in srgb,var(--r) 38%,transparent),transparent 58%),
+    linear-gradient(155deg,#20284f,#111733 72%);
+  border:1px solid color-mix(in srgb,var(--r) 72%,#ffffff)!important;
+  box-shadow:0 6px 0 #030616,0 10px 18px #0004,inset 0 1px #ffffff20;
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease;
+}
+#game #shop .store .item:active{transform:scale(.96)}
+#shop .item img{max-width:100px;filter:drop-shadow(0 7px 7px #0009)}
+#shop .item .name{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shop .item .rarity{
+  align-self:flex-start;margin:0 2px 0;padding:1px 7px;border-radius:999px;
+  color:#fff;font:10px Tahoma,sans-serif;font-weight:700;
+  background:color-mix(in srgb,var(--rarity) 35%,#080d25);
+  border:1px solid color-mix(in srgb,var(--rarity) 75%,white);
+  box-shadow:0 0 10px color-mix(in srgb,var(--rarity) 30%,transparent);
+}
+#shop .tag{font-size:12px;padding:2px 9px;border:1px solid #ffffff12}
+#shop .tag.have{box-shadow:0 0 10px #2fd06f22}
+#game #shop .store .item.on{background:linear-gradient(155deg,#123d38,#101d32);border-color:#34d399!important}
+#game #shop .store .item.pick{
+  transform:translateY(-3px) scale(1.035);
+  box-shadow:0 0 0 2px #ffd84d,0 0 25px #ffd84d55,0 9px 0 #030616;
+}
+#shop .need{height:9px;border:1px solid #ffffff25}
+#game #shop .store .buy{
+  min-height:45px;font-size:19px!important;
+  box-shadow:0 5px 0 #a34f00,0 0 24px #ffb21f55,inset 0 1px #fff9;
+}
+#game #shop .store .buy:disabled{opacity:.72}
+#shop .empty{
+  border:1px dashed #ffffff35;border-radius:18px;
+  background:#ffffff08;color:#dce4ff;text-align:center;
+}
+#shop .win{backdrop-filter:blur(12px)}
+@media (orientation:portrait){
+  #shop .store{gap:7px;padding:7px}
+  #shop .side{padding:6px;gap:3px}
+  #shop .stage{min-height:0}
+  #shop .tabs{padding:4px}
+  #game #shop .store .tabs button{min-height:48px}
+  #shop .cards{grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+  #game #shop .store .item{min-height:112px}
+}
+@media (prefers-reduced-motion:reduce){
+  #shop .rays,#shop .enter .item,#shop .buy{animation:none!important}
+  #game #shop .store .item,#game #shop .store .tabs button{transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -550,6 +664,7 @@ function draw(){const oT=shop.querySelector('.tabs'),tx=oT?oT.scrollLeft:0,ty=oT
   list.forEach(i=>{const {name,price,has,on}=info(i);const [rn,rc]=rare(price,items[key][1][i][3]);
     const c=el('button','item'+(on?' on':'')+(pick===i?' pick':'')+(!has&&(price<0||wallet<price)?' poor':''),'',grid);c.style.setProperty('--r',rc);c.style.animationDelay=Math.min(shown++*30,450)+'ms';
     const im=new Image();im.src=thumb(key,i);im.alt='';c.append(im);el('span','name',name,c);
+    const rarity=el('span','rarity',rn,c);rarity.style.setProperty('--rarity',rc);
     el('span','tag'+(has?' have':''),on?'✓ لابسه':has?'عندك':price===-2?'🎟️ بكود':price<0?'🎁 يوم 7':'★ '+kfmt(price),c);
     {const L=!has&&price>0&&window.limInfo&&limInfo(key+i);if(L){const g=c.querySelector('.tag');g.dataset.lim=key+i;g.textContent='★ '+kfmt(price)+' · '+L.text}}
     c.onclick=()=>{sure=null;if(has){wear[key]=i;if(key==='suit')Object.assign(wear,soloSet(wear));put('wear',wear);dress();pick=null;joy=.5;beep(700,.08)}else{pick=i;beep(520,.06)}draw()}});
