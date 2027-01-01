@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="89">
+<meta name="game-version" content="90">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -2516,8 +2516,8 @@ const sp0=syncPeers;syncPeers=()=>{sp0();if(!arena||!net)return;
   rows.sort((a,b)=>b[1]-a[1]);
   board.textContent='⚔️ الحرب · ⏳ الوقت\n'+rows.slice(0,6).map((r,i)=>(i===0?'👑 ':'')+r[0]+': ⏳ '+r[1]).join('\n');board.style.display='block'};
 { // v89: لوحة اللاعبين وشريط الصحة
-const lb=el('div',document.body,'','position:fixed;top:calc(52px + env(safe-area-inset-top,0px));right:8px;z-index:20;width:190px;padding:6px 8px;border-radius:10px;background:#111a;color:#fff;font:12px Tahoma;pointer-events:none;display:none');
-const hb=el('div',document.body,'','position:fixed;top:calc(34px + env(safe-area-inset-top,0px));right:8px;z-index:20;width:120px;height:12px;border-radius:8px;background:#0008;overflow:hidden;pointer-events:none;display:none');
+const lb=el('div',document.body,'','position:fixed;top:calc(70px + env(safe-area-inset-top,0px));left:8px;z-index:20;width:190px;padding:6px 8px;border-radius:10px;background:#111a;color:#fff;font:12px Tahoma;pointer-events:none;display:none');
+const hb=el('div',document.body,'','position:fixed;top:calc(52px + env(safe-area-inset-top,0px));left:8px;z-index:20;width:120px;height:12px;border-radius:8px;background:#0008;overflow:hidden;pointer-events:none;display:none');
 const hf=el('div',hb,'','height:100%;background:#22e66b');
 const line=(cells,css)=>{const r=el('div',lb,'','display:grid;grid-template-columns:1fr 45px 35px;gap:4px;padding:2px 0;'+(css||''));cells.forEach(c=>el('span',r,String(c),'overflow:hidden;white-space:nowrap'))};
 setInterval(()=>{const on=arena&&playing;lb.style.display=hb.style.display=on?'block':'none';if(!arena)return;board.style.display='none';if(!on)return;
