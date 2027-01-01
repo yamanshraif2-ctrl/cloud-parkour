@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="81">
+<meta name="game-version" content="82">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -989,16 +989,29 @@ function fbDay(){const c=Math.cos(Date.now()/240000*Math.PI*2),n=Math.max(0,Math
   window.fbSky=sky.getHex();sun.intensity=.55-.4*n;hemi.intensity=.85-.45*n;starry.visible=moon.visible=n>.7;sunball.visible=n<.6;lamps.forEach(l=>l.visible=n>.6);
   flood.forEach(l=>l.intensity=n*1.3);floodM.color.set(0x777777).lerp(new THREE.Color(0xfff6b0),n)}
 // حارس لكل مرمى
-const keepers=[[10.7,1,0xffd400],[37.3,-1,0x22d3a0]].map(([x,f,c])=>{const g=new THREE.Group(),m=(geo,col,px,py,pz)=>{const o=new THREE.Mesh(geo,mat(col));o.position.set(px,py,pz);o.castShadow=true;g.add(o)};
-  m(new THREE.CylinderGeometry(.42,.5,1.1,12),c,0,.85,0);m(new THREE.SphereGeometry(.38,12,10),0xffd2a8,0,1.75,0);[-.75,.75].forEach(z=>m(new THREE.SphereGeometry(.24,10,8),0xffffff,0,1.3,z));[-.22,.22].forEach(z=>m(new THREE.SphereGeometry(.2,10,8),0x1d2350,0,.18,z));
-  g.position.set(WX+x,0,-15);scene.add(g);return{g,x:WX+x,f,dive:0,dir:0,cool:0}});
-function fbKeep(now){for(const k of keepers){const p=k.g.position,dz=Math.max(-18.8,Math.min(-11.2,ball.position.z))-p.z,step=4.2*fk/60;
-  if(now>k.dive)p.z+=Math.max(-step,Math.min(step,dz));
-  const d=(now<k.dive)?k.dir:0;k.g.rotation.x+=(d*.9-k.g.rotation.x)*.25;p.y+=((d?.6:Math.abs(Math.sin(now/170))*.18)-p.y)*.25;
-  const toward=bv.x*k.f<0,gap=(ball.position.x-k.x)*k.f;
-  if(toward&&gap>0&&gap<5&&Math.abs(dz)>.6&&bv.length()>12&&now>k.dive+500){k.dive=now+450;k.dir=Math.sign(dz);p.z+=Math.sign(dz)*.5}
-  if((kick.me||!others.size)&&now>k.cool&&Math.abs(ball.position.x-k.x)<1.1&&Math.abs(ball.position.z-p.z)<1.2&&ball.position.y<3){k.cool=now+500;
-    const fast=bv.length()>12;bv.set(k.f*Math.max(9,Math.abs(bv.x)*.55),0,(Math.random()-.5)*10);ball.position.x=k.x+k.f*1.15;fbVy=3;kick.s++;beep(320,.12);if(fast){say('🧤 صدّة أسطورية!');burst(0x22d3a0,20)}}}}
+const keepers=[[10.7,1,0xffd400],[37.3,-1,0x22d3a0]].map(([x,f,c])=>{const g=new THREE.Group(),m=(geo,col,px,py,pz,to=g)=>{const o=new THREE.Mesh(geo,mat(col));o.position.set(px,py,pz);o.castShadow=true;to.add(o);return o};
+  const legs=[-1,1].map(z=>{const l=new THREE.Group();l.position.set(0,.8,z*.2);g.add(l);m(new THREE.CylinderGeometry(.14,.12,.72,8),0x1d2350,0,-.36,0,l);m(new THREE.BoxGeometry(.38,.14,.24),0xffffff,f*.07,-.73,0,l);return l});
+  m(new THREE.CylinderGeometry(.42,.32,.8,12),c,0,1.18,0);m(new THREE.SphereGeometry(.31,14,12),0xffd2a8,0,1.86,0);
+  m(new THREE.SphereGeometry(.33,14,8,0,Math.PI*2,0,1.15),0x2b1a10,-f*.03,1.9,0);[-.11,.11].forEach(z=>m(new THREE.SphereGeometry(.045,8,6),0x111111,f*.29,1.9,z));
+  const hands=[-1,1].map(z=>{const a=new THREE.Group();a.position.set(0,1.5,z*.46);g.add(a);m(new THREE.CylinderGeometry(.11,.09,.65,8),c,0,-.32,0,a);m(new THREE.SphereGeometry(.18,10,8),0xffffff,0,-.72,0,a);return a});
+  g.position.set(WX+x,0,-15);scene.add(g);return{g,x:WX+x,f,legs,hands,dive:0,dir:0,cool:0,shot:0,err:0,v:0}});
+function fbKeep(now){const dt=fk/60,ease=Math.min(1,dt*14);for(const k of keepers){const p=k.g.position,bx=ball.position.x,bz=ball.position.z,gap=(bx-k.x)*k.f,speed=bv.length();
+  const toward=bv.x*k.f<-1&&gap>0&&gap<16,clampZ=z=>Math.max(-18.4,Math.min(-11.6,z));
+  // ياخذ لحظة قبل ما ينتبه للشوتة، ويغلط شوي بالتوقع
+  if(!toward)k.shot=0;else if(!k.shot){k.shot=now;k.err=(Math.random()-.5)*1.6}
+  const react=k.shot&&now-k.shot>280,hit=react?clampZ(bz+bv.z*gap/Math.abs(bv.x)+k.err):0;
+  // بدون شوتة: يوقف على زاوية الكورة
+  const want=react?hit:clampZ(-15+(bz+15)*Math.max(.15,Math.min(.75,3/(Math.abs(gap)+1))));
+  const diving=now<k.dive;
+  if(react&&gap<4&&speed>9&&Math.abs(hit-p.z)>.8&&now>k.dive+700){k.dive=now+520;k.dir=Math.sign(hit-p.z)}
+  if(diving)p.z=clampZ(p.z+k.dir*4.5*dt);
+  else{const max=3,tv=Math.max(-max,Math.min(max,(want-p.z)*6));k.v+=(tv-k.v)*Math.min(1,dt*10);p.z+=k.v*dt}
+  const d=now<k.dive?k.dir:0,walk=!d&&Math.abs(k.v)>.4,s=now/90,high=ball.position.y>1.8&&gap<4;
+  k.g.rotation.x+=(d*1.3-k.g.rotation.x)*ease;p.y+=((d?.55:Math.abs(Math.sin(now/200))*.07)-p.y)*ease;
+  k.hands.forEach((a,i)=>{const z=i?1:-1,up=d?2.9:high?2.7:1.05+Math.sin(now/250)*.08;a.rotation.x+=(-z*up-a.rotation.x)*ease});
+  k.legs.forEach((l,i)=>{const z=i?1:-1;l.rotation.x+=(-z*(d?.15:.18)-l.rotation.x)*ease;l.rotation.z=walk?Math.sin(s+i*Math.PI)*.4:0});
+  if((kick.me||!others.size)&&now>k.cool&&Math.abs(bx-k.x)<1.1&&Math.abs(bz-p.z)<(d?1.8:1.15)&&ball.position.y<3){k.cool=now+500;
+    const fast=speed>12;bv.set(k.f*Math.max(8,Math.abs(bv.x)*.5),0,(bz>p.z?1:-1)*(3+Math.random()*6));ball.position.x=k.x+k.f*1.15;fbVy=3;kick.s++;beep(320,.12);if(fast){say('🧤 صدّة أسطورية!');burst(0x22d3a0,20)}}}}
 // مباراة الفرق
 let match=null,fbLast=0,fbTeam=-1,fbEnd=0,fbFinal=null,matchUI=null;
 const ring=new THREE.Mesh(new THREE.TorusGeometry(.6,.09,8,28),new THREE.MeshBasicMaterial({color:0xff3b4e}));ring.rotation.x=Math.PI/2;ring.visible=false;scene.add(ring);
@@ -1487,6 +1500,7 @@ function makeNpcs(){
   walkers[walkers.length-1].g.scale.setScalar(.7);
   return{q,ballBot,walkers}}
 const LINES=['هلا والله! 👋','جربت المراجيح؟ 🎠','يوم حلو! ☀️','تلعب طابة؟ ⚽','دوّر عالنجوم ⭐','منوّر يا بطل! ✨','شكلك كشخة اليوم 😎','تسابقني؟ 🏃','صاحب المهمات يدورك 📋','ما شاء الله عليك 🔥','وين رايح؟ 🤔','خلنا نرقص! 💃'];
+const CHATS=[['كيفك؟ 😄','تمام وانت؟'],['تلعب طابة بعدين؟ ⚽','أكيد!'],['شفت الحارس؟ 🧤','صدّاته قوية!'],['لقيت نجوم؟ ⭐','لسا أدوّر 😅'],['يلا سباق؟ 🏃','بعد شوي، تعبان']];
 const BYE=['مع السلامة! 👋','نشوفك! 😄','لا تطوّل علينا 🙌'];
 const pick=(o,a)=>{let i;do{i=Math.random()*a.length|0}while(a.length>1&&a[i]===o.last);return o.last=a[i]};
 // لف ناعم بدل النقزة
@@ -1514,7 +1528,7 @@ function npcTick(){const now=performance.now(),dt=Math.min((now-npcT)/1000,.05),
   // المشاة: يمشون، يرتاحون ويرقصون، يسلمون عليك ويفرحون إذا نطيت جنبهم
   walkers.forEach((o,n)=>{const w=o.path,p=o.g.position,dd=dist(o),near=dd<(o.near?4:3)&&P.y<3;
     const rest=!near&&(t+n*6.5)%26<4;
-    if(!near&&!rest)w.a+=w.v*dt;
+    o.pace=(o.pace??1)+((near||rest?0:1)-(o.pace??1))*Math.min(1,dt*2.5);if(!near)w.a+=w.v*dt*o.pace;
     let x,z;if(w.r){x=W+Math.cos(w.a)*w.r;z=Math.sin(w.a)*w.r}else{const k=(1-Math.cos(w.a))/2;x=W+w.from[0]+(w.to[0]-w.from[0])*k;z=w.from[1]+(w.to[1]-w.from[1])*k}
     if(!o.init){p.set(x,0,z);o.init=true}
     if(near){
@@ -1528,8 +1542,11 @@ function npcTick(){const now=performance.now(),dt=Math.min((now-npcT)/1000,.05),
       const dx=x-p.x,dz=z-p.z,l=Math.hypot(dx,dz);
       if(l>.01){const m=Math.min(l,3*dt);p.x+=dx/l*m;p.z+=dz/l*m;face(o,dx,dz)}}
     o.near=near;
-    const moving=!near&&!rest,mood=near?(P.y>.8?'cheer':t-o.hi<2.2?'wave':''):rest?'dance':'';
+    const moving=!near&&o.pace>.15,mood=near?(P.y>.8?'cheer':t-o.hi<2.2?'wave':''):rest?'dance':'';
     pose(o,moving,mood,t+n)});
+  walkers.forEach((o,i)=>walkers.slice(i+1).forEach(u=>{const a=o.g.position,c=u.g.position,dx=c.x-a.x,dz=c.z-a.z,l=Math.hypot(dx,dz);
+    if(l>.01&&l<1){const push=(1-l)/l*.5;a.x-=dx*push;a.z-=dz*push;c.x+=dx*push;c.z+=dz*push}
+    if(l<2.5&&!o.near&&!u.near&&now>(o.talk||0)&&now>(u.talk||0)&&now>o.say&&now>u.say){o.talk=u.talk=now+25000;const [q1,a1]=CHATS[Math.random()*CHATS.length|0];pop(o.g,q1);setTimeout(()=>{if(world)pop(u.g,a1)},1500)}}));
   botTick(b,dist(b),dt,t,now)}
 // لاعب الطابة: ينتظر بره الملعب ويسألك تلعب
 const DIFF={'😊 سهل':[3.2,7,1.6,1400],'😐 وسط':[4.6,9,.8,900],'🔥 صعب':[6.4,12,.2,600]};
@@ -1551,7 +1568,7 @@ function botTick(b,d,dt,t,now){
   if((bs==='ask'||bs==='said')&&d>6){bs='idle';closeAsk()}
   let tx=W+HOME[0],tz=HOME[1],spd=3.5;
   if(bs==='play'){
-    const bx=ball.position.x,bz=ball.position.z;
+    const lead=.4-lv[2]*.22,bx=ball.position.x+bv.x*lead,bz=ball.position.z+bv.z*lead;
     if(busy||Math.hypot(P.x-W-24,P.z+15)>27)endMatch(b,'نكمل بعدين 👋');
     else{
       if(fbS[1]>seenS[1]){react('cheer',t,2.2);pop(b.g,'قووول! 😎')}
