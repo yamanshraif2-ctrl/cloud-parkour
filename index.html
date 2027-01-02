@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="92">
+<meta name="game-version" content="93">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -2028,7 +2028,7 @@ const LIMITS=DOC.replace('/saves/','/limits'),FULL=LIMITS.slice(LIMITS.indexOf('
 let limits={},skew=0,buying=false;try{limits=JSON.parse(ls.getItem('limits'))||{}}catch(e){}
 const int=(f,k)=>+((f[k]||{}).integerValue)||0;
 async function loadLimits(){try{const j=await call(LIMITS+'?pageSize=200'),o={};for(const d of j.documents||[]){const f=d.fields||{};o[d.name.split('/').pop()]={max:int(f,'max'),sold:int(f,'sold'),until:int(f,'until')}}limits=o;ls.setItem('limits',JSON.stringify(o))}catch(e){}}
-async function syncClock(){const r=await call(PRO+ses.user+'?updateMask.fieldPaths=uid&updateMask.fieldPaths=seen',await json({uid:S(ses.uid),seen:I(Date.now())}));skew=Date.parse(r.updateTime)-Date.now()}
+async function syncClock(){const r=await call(PRO+ses.user+'?updateMask.fieldPaths=uid&updateMask.fieldPaths=seen',await json({uid:S(ses.uid),seen:I(Date.now())}));skew=Date.parse(r.updateTime)-Date.now();window.skew=skew}
 window.limInfo=id=>{const l=limits[id];if(!l)return null;const t=l.until?Math.ceil((l.until-Date.now()-skew)/1000):0,left=l.max-l.sold;
   if((l.until&&t<=0)||(l.max&&left<=0))return{over:true,text:'غير متاحة للبيع'};const a=[];
   if(l.max)a.push('متبقي '+left);if(l.until)a.push('⏳ '+(t>=86400?Math.floor(t/86400)+' يوم ':'')+[Math.floor(t/3600)%24,Math.floor(t/60)%60,t%60].map(v=>String(v).padStart(2,'0')).join(':'));
@@ -2084,6 +2084,8 @@ function ownerExtra(card,act,input,n){
   const ev=card('🌍 أحداث العالم المفتوح');
   const start=(field_,ms)=>async()=>{await syncClock();await setLive({[field_]:I(ms?now()+ms:0)});await live()};
   act(ev,'🌙 جاذبية القمر ساعة',start('evMoon',36e5),'b');act(ev,'⚡ سرعة خارقة ساعة',start('evSpeed',36e5),'y');
+  act(ev,'✖️2 وقت مضاعف (٥ دقايق)',start('x2Until',3e5),'y');act(ev,'👑 مطر الكنز (دقيقة)',start('treasUntil',6e4),'y');
+  act(ev,'⏹️ أوقف المضاعف والكنز',async()=>{await setLive({x2Until:I(0),treasUntil:I(0)});await live()},'r');
   act(ev,'⏹️ أوقف الأحداث',async()=>{await setLive({evMoon:I(0),evSpeed:I(0)});await live()},'r');
   const ch_=card('😈 الكوارث (دقيقتين)'),chaos=async(k)=>{await syncClock();await live();const o=k?{...window.fbChaos,[k]:Math.round(now()+12e4)}:{};await setLive({chaos:S(JSON.stringify(o))});await live();return k?'بدأت 😹 توصل للاعبين خلال ١٠ ثواني':'وقفت الكوارث ✓'};
   for(const [k,t] of [['meteor','☄️ نيازك'],['flood','🌊 طوفان'],['tornado','🌪️ إعصار'],['monster','🦖 وحش']])act(ch_,t,()=>chaos(k),'y');act(ch_,'⏹️ وقّف الكل',()=>chaos(),'r');
@@ -2100,7 +2102,7 @@ async function special(f){const v=k=>(f[k]||{}).stringValue||'';
 let chatLock=false,rainEnd=0,rainLeft=0,rainId=0,cdEnd=0,cdText='',theme='';
 window.chatBlock=()=>chatLock&&!(ses&&ses.user===OWNER)?'🔒 الشات مقفل':now()<+(ls.getItem('chatmute')||0)?'🔇 أنت مكتوم من الشات':'';
 const basePrizes=[...prizes];
-function applyMore(v,n){chatLock=v('chatLock')==='1';rainEnd=n('rainUntil');if(rainEnd!==rainId){rainId=rainEnd;rainLeft=50}
+function applyMore(v,n){chatLock=v('chatLock')==='1';window.x2End=n('x2Until');window.trEnd=n('treasUntil');rainEnd=n('rainUntil');if(rainEnd!==rainId){rainId=rainEnd;rainLeft=50}
   cdEnd=n('cdEnd');cdText=v('cdText').slice(0,60);theme=v('theme');window.skyC={night:0x0b1030,sunset:0xff8a65,snow:0xcfe8ff}[theme]||0;
   const list=v('prizes').split(',').map(Number),ok=list.length===7&&list.every(x=>x>0&&x<=100000);basePrizes.forEach((x,i)=>prizes[i]=ok?Math.floor(list[i]):x);applyExtra(v,n)}
 const cdBox=document.createElement('div');cdBox.style.cssText='position:absolute;z-index:7;visibility:visible;display:none;bottom:40%;right:10px;background:#1e1b4bdd;color:#ffd23f;border-radius:12px;padding:6px 10px;pointer-events:none';document.getElementById('game').append(cdBox);
@@ -2541,6 +2543,32 @@ setInterval(()=>{const on=arena&&playing;lb.style.display=hb.style.display=on?'b
   const rows=[...others.values()].map(o=>[o.nick||'لاعب',o.tm||0,o.kl||0]);rows.push([nick||'أنت',Math.floor(myTime),kills]);
   rows.sort((a,b)=>b[1]-a[1]).slice(0,6).forEach(r=>line(r))},200);
 }
+{ // v93: مطر الكنز والوقت المضاعف بشكل سينمائي
+el('style',document.head,`
+.ev-veil{position:fixed;inset:0;z-index:15;pointer-events:none;display:none;box-shadow:inset 0 0 90px 30px #ffb300aa}
+.ev-bar{position:fixed;top:0;height:0;left:0;right:0;z-index:16;pointer-events:none;background:#000;transition:height .6s}
+.ev-title{position:fixed;left:0;right:0;top:32%;z-index:17;pointer-events:none;text-align:center;font:44px Lalezar,Tahoma;color:#ffe066;text-shadow:0 0 22px #ff9500,0 5px 0 #7c2d12;opacity:0}
+.ev-go{animation:evgo 3.2s ease-out}@keyframes evgo{0%{opacity:0;transform:scale(3)}18%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+.ev-tag{position:fixed;left:50%;transform:translateX(-50%);top:62px;z-index:16;pointer-events:none;font:20px Lalezar,Tahoma;color:#1d2350;background:#ffd84d;border-radius:99px;padding:2px 16px;display:none}`);
+const mk=c=>{const d=el('div',document.body);d.className=c;return d};
+const veil=mk('ev-veil'),top_=mk('ev-bar'),bot=mk('ev-bar'),title=mk('ev-title'),tag=mk('ev-tag');bot.style.top='auto';bot.style.bottom='0';
+const intro=t=>{title.textContent=t;title.classList.remove('ev-go');void title.offsetWidth;title.classList.add('ev-go');top_.style.height=bot.style.height='34px';setTimeout(()=>top_.style.height=bot.style.height='0',3000);[392,523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*160))};
+const gold=new THREE.MeshLambertMaterial({color:0xffc81e,emissive:0x7a4d00}),beam=new THREE.MeshBasicMaterial({color:0xffe27a,transparent:true,opacity:.28,depthWrite:false});
+const box=new THREE.BoxGeometry(.9,.6,.65),lid=new THREE.BoxGeometry(.98,.22,.73),ray=new THREE.CylinderGeometry(.35,.7,26,12,1,true),drops=[];
+let was2=false,wasT=false,next=0,last=performance.now();
+const tick=t=>{requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000);last=t;
+  const now=Date.now()+(window.skew||0),on=arena&&playing,x2=on&&window.x2End>now,tr=on&&window.trEnd>now;
+  if(x2&&!was2)intro('✖️2 الوقت المضاعف');if(tr&&!wasT)intro('👑 مطر الكنز الأسطوري');was2=x2;wasT=tr;
+  veil.style.display=x2||tr?'block':'none';tag.style.display=x2?'block':'none';if(x2)tag.textContent='✖️2 وقت '+Math.ceil((window.x2End-now)/1000)+' ث';
+  if(tr&&t>next&&drops.length<12){next=t+700;const g=new THREE.Group(),c=new THREE.Mesh(box,gold),l=new THREE.Mesh(lid,gold),r=new THREE.Mesh(ray,beam);l.position.y=.42;g.add(c,l);
+    const x=P.x+(Math.random()-.5)*20,z=P.z+(Math.random()-.5)*20;g.position.set(x,24,z);r.position.set(x,13,z);scene.add(g,r);drops.push({g,r,life:9})}
+  for(let i=drops.length-1;i>=0;i--){const d=drops[i],p=d.g.position;d.g.rotation.y+=dt*3;d.life-=dt;
+    if(p.y>.45){p.y=Math.max(.45,p.y-dt*11);if(p.y===.45){burst(0xffd84d,18);beep(330,.08)}}
+    const got=on&&Math.hypot(P.x-p.x,P.z-p.z)<1.4&&Math.abs(P.y-p.y)<2.5;
+    if(got){myTime+=3;burst(0xffd84d,30);beep(1320,.15);say('👑 كنز! +3 ⏳')}
+    if(got||d.life<=0||!on){scene.remove(d.g,d.r);drops.splice(i,1)}}};
+requestAnimationFrame(tick);
+}
 // --- الالتقاطات ---
 const die0=die;die=()=>{if(arena)arenaDeath(null,null);else die0()};
 const spwn0=spawn;spawn=()=>{if(arena)respawnA();else spwn0()};
@@ -2563,7 +2591,7 @@ function arenaTick(){const now=performance.now();const on=arena&&playing;
   $('time').textContent='⏳ '+Math.floor(myTime)+(safe?'':' (+'+rateOf(d)+'/ث)')+' · 🏦 '+banked;
   $('falls').textContent='❤️ '+Math.max(0,Math.ceil(hp))+'%'+(now<deadCd?' 🛡️':'');
   if(safe)hp=Math.min(100,hp+18*fk/60);
-  else if(hp>0){hp=Math.min(100,hp+1.5*fk/60);myTime+=rateOf(d)*fk/60}
+  else if(hp>0){hp=Math.min(100,hp+1.5*fk/60);myTime+=rateOf(d)*(window.x2End>Date.now()+(window.skew||0)?2:1)*fk/60}
   for(const o of orbs){if(o.m.visible){o.m.rotation.y+=.05*fk;
       if(Math.hypot(P.x-o.m.position.x,P.z-o.m.position.z)<1.5&&Math.abs(P.y+1-o.m.position.y)<2.4){myTime+=5;beep(1200,.12);burst(0x7ef9ff,12);o.m.visible=false;o.rt=now+30000;say('⏳ +5!')}}
     else if(now>o.rt)o.m.visible=true}
