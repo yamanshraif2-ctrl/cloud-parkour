@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="game-version" content="91">
+<meta name="game-version" content="92">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>قفزة السحاب</title>
 <meta name="claude:search" content="لعبة باركور ثلاثية الأبعاد فوق السحاب بأكثر من ثلاثين مرحلة ومتجر للشخصية ونقاط حفظ. تتحرك وتقفز وتتفادى العقبات حتى تصل للعلم. 3D obby parkour platformer.">
@@ -2343,7 +2343,7 @@ const f=new THREE.Mesh(new THREE.PlaneGeometry(120,120),new THREE.MeshLambertMat
 const glow=(x,z,w,d,o)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),new THREE.MeshBasicMaterial({color:0xffd21e,transparent:o<1,opacity:o}));m.position.set(A+x,.08,z);scene.add(m)};
 // جزيرة الكنز صارت مربع ذهبي
 glow(Math.cos(Math.PI/12)*50.5,Math.sin(Math.PI/12)*50.5,5,5,.6);
-signA('💎 منطقة الكنز +5/ث',Math.cos(Math.PI/12)*50.5,5,Math.sin(Math.PI/12)*50.5);
+signA('💎 منطقة الكنز +2/ث',Math.cos(Math.PI/12)*50.5,5,Math.sin(Math.PI/12)*50.5);
 // كريستالات الوقت
 const orbs=[];
 const addOrb=(x,y,z)=>{const m=new THREE.Mesh(new THREE.OctahedronGeometry(.42),new THREE.MeshLambertMaterial({color:0x7ef9ff,emissive:0x0e4f5a}));m.position.set(A+x,y,z);scene.add(m);orbs.push({m,rt:0})};
@@ -2444,6 +2444,7 @@ const css=el('style',document.head,`
 #mp .mp-card svg{width:100%;height:110px;border:2px solid #ffffff55}
 #mp .mp-card span:first-of-type{font-size:23px!important;text-shadow:0 3px 0 #0007}
 #mp .mp-card::after{content:'▶ العب';display:block;padding:8px;border-radius:14px;font:20px Lalezar,Tahoma;color:#0f3d22;background:linear-gradient(#6ff59a,#22c862);box-shadow:0 4px 0 #13823d}
+div.arena-off{display:none!important}
 #net-off{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff;font:16px Tahoma;background:#0d1030f2}
 #net-off b{font:32px Lalezar,Tahoma;color:#ffd84d}
 #net-off button{width:min(280px,100%);padding:13px;border:0;border-radius:16px;font:20px Lalezar,Tahoma;background:#ffd84d;color:#1d2350}
@@ -2458,14 +2459,14 @@ el('div',off,'📡','font-size:64px');el('b',off,'ما في إنترنت');
 el('div',off,'الأونلاين يحتاج نت. شغّل الواي فاي أو البيانات وحاول مرة ثانية.');
 const retry=el('button',off,'🔄 حاول مرة ثانية'),back=el('button',off,'🏠 رجوع للقائمة');
 let fails=0,held=false,checking=false;
-const ping=async()=>{if(navigator.onLine===false)return false;const c=new AbortController(),t=setTimeout(()=>c.abort(),5000);
-  try{await fetch('https://www.gstatic.com/generate_204?t='+Date.now(),{mode:'no-cors',cache:'no-store',signal:c.signal});return true}catch(e){return false}finally{clearTimeout(t)}};
+const ping=async()=>{if(navigator.onLine===false)return false;const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
+  try{await Promise.any(['https://www.gstatic.com/generate_204','https://raw.githubusercontent.com/','https://cp.cloudflare.com/generate_204'].map(u=>fetch(u+'?t='+Date.now(),{mode:'no-cors',cache:'no-store',signal:c.signal})));return true}catch(e){return false}finally{clearTimeout(t)}};
 const inOnline=()=>!!net||mapsP.style.display==='flex'||(arena&&$('start').style.display==='none');
 const block=()=>{if(playing){held=true;playing=false}off.style.display='flex'};
 const unblock=()=>{off.style.display='none';if(held){held=false;playing=true}};
 const check=async now=>{if(checking)return;if(!inOnline()&&off.style.display!=='flex')return;checking=true;
   const ok=await ping();checking=false;fails=ok?0:fails+1;
-  if(ok)unblock();else if((now||fails>1)&&inOnline())block()};
+  if(ok)unblock();else if((now||fails>2)&&inOnline())block()};
 retry.onclick=()=>check(true);
 back.onclick=()=>{held=false;off.style.display='none';leave();closeAll();home.click()};
 addEventListener('offline',()=>{if(inOnline())block()});
@@ -2535,7 +2536,7 @@ const lb=el('div',document.body,'','position:fixed;top:calc(70px + env(safe-area
 const hb=el('div',document.body,'','position:fixed;top:calc(52px + env(safe-area-inset-top,0px));left:8px;z-index:20;width:120px;height:12px;border-radius:8px;background:#0008;overflow:hidden;pointer-events:none;display:none');
 const hf=el('div',hb,'','height:100%;background:#22e66b');
 const line=(cells,css)=>{const r=el('div',lb,'','display:grid;grid-template-columns:1fr 45px 35px;gap:4px;padding:2px 0;'+(css||''));cells.forEach(c=>el('span',r,String(c),'overflow:hidden;white-space:nowrap'))};
-setInterval(()=>{const on=arena&&playing;lb.style.display=hb.style.display=on?'block':'none';if(!arena)return;board.style.display='none';if(!on)return;
+setInterval(()=>{const on=arena&&playing;lb.style.display=hb.style.display=on?'block':'none';board.classList.toggle('arena-off',arena);if(!on)return;
   hf.style.width=Math.max(0,Math.min(100,hp))+'%';lb.textContent='';line(['اللاعب','وقت','قتل'],'opacity:.6');
   const rows=[...others.values()].map(o=>[o.nick||'لاعب',o.tm||0,o.kl||0]);rows.push([nick||'أنت',Math.floor(myTime),kills]);
   rows.sort((a,b)=>b[1]-a[1]).slice(0,6).forEach(r=>line(r))},200);
@@ -2547,7 +2548,7 @@ const pl0=$('play').onclick;$('play').onclick=function(e){arena=false;closeAll()
 const ew0=enterWorld;enterWorld=async function(){arena=false;closeAll();return ew0()};
 // --- حلقة الساحة ---
 const _v=new THREE.Vector3(),_q=new THREE.Quaternion(),_c=new THREE.Color(0x241042);
-const rateOf=d=>1+Math.min(4,Math.floor((d-SAFE)/8));
+const rateOf=d=>d>45?2:1;
 const wt0=worldTick;worldTick=()=>{wt0();arenaTick()};
 function arenaTick(){const now=performance.now();const on=arena&&playing;
   atkB.style.display=on?'':'none';
@@ -2564,7 +2565,7 @@ function arenaTick(){const now=performance.now();const on=arena&&playing;
   if(safe)hp=Math.min(100,hp+18*fk/60);
   else if(hp>0){hp=Math.min(100,hp+1.5*fk/60);myTime+=rateOf(d)*fk/60}
   for(const o of orbs){if(o.m.visible){o.m.rotation.y+=.05*fk;
-      if(Math.hypot(P.x-o.m.position.x,P.z-o.m.position.z)<1.5&&Math.abs(P.y+1-o.m.position.y)<2.4){myTime+=10;beep(1200,.12);burst(0x7ef9ff,12);o.m.visible=false;o.rt=now+30000;say('⏳ +10!')}}
+      if(Math.hypot(P.x-o.m.position.x,P.z-o.m.position.z)<1.5&&Math.abs(P.y+1-o.m.position.y)<2.4){myTime+=5;beep(1200,.12);burst(0x7ef9ff,12);o.m.visible=false;o.rt=now+30000;say('⏳ +5!')}}
     else if(now>o.rt)o.m.visible=true}
   const nb=Math.hypot(P.x-(A-8.5),P.z+3.6)<3.4,ns=Math.hypot(P.x-(A+8.5),P.z+3.6)<3.4;
   bankP.style.display=nb?'flex':'none';if(nb)bankUpd();
